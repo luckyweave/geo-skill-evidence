@@ -14,9 +14,9 @@
 | runner | Python | 验证项 |
 |---|---|---|
 | ubuntu-latest | 3.11 / 3.13 | 环境检查、geo_audit selftest、site_audit selftest（27 项抓取）、60 fixtures、全量 QA、POSIX 任意 cwd + 中文目录、ASCII locale |
-| macos-latest | 3.11 / 3.13 | 同上 |
+| macos-latest | 3.13 | 同上 |
 
-> Python 3.8/3.9 已 EOL，GitHub Actions 的 `setup-python@v5` 在新 runner 上不再提供其构建；CI 最低验证版本改为 3.11。3.8 语法兼容性由脚本静态检查（无 3.9+ 语法）覆盖。
+> Python 3.8/3.9 已 EOL，`setup-python@v5` 在新 runner 上不再提供其构建；最低验证版本为 3.11。macOS 只需一个版本证明跨平台（3.13），3.11 由 Linux 覆盖——排除 `macos-latest/py3.11` 以避免新账号 macOS runner 长时间排队。3.8 语法兼容性由静态检查覆盖。
 
 四个 job 并行，`fail-fast: false`；每个 job 上传 `evidence-*` artifact，含 `environment.txt`（OS/Python/commit/runID）与 `version.txt`。
 
