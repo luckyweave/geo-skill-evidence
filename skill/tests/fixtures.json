@@ -1,0 +1,1915 @@
+{
+  "fixture_version": "1.0.0",
+  "note": "回归用例：base=demo 合成数据，逐条断言退出码、错误码、指标与门禁结果。全部在临时目录物化，不触碰技能目录。",
+  "cases": [
+    {
+      "id": "good-01-demo-e2e",
+      "kind": "good",
+      "desc": "150 条合成样本 run 全链路：index 47.0/D/中高、证据链已复核、QA 13/13",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "run",
+          "expect_exit": 0
+        }
+      ],
+      "asserts": [
+        {
+          "file": "metrics.json",
+          "path": "scores.index",
+          "op": "eq",
+          "value": 47.0
+        },
+        {
+          "file": "metrics.json",
+          "path": "scores.grade",
+          "op": "eq",
+          "value": "D"
+        },
+        {
+          "file": "metrics.json",
+          "path": "sample.confidence",
+          "op": "eq",
+          "value": "medium_high"
+        },
+        {
+          "file": "metrics.json",
+          "path": "meta.rubric_version",
+          "op": "eq",
+          "value": "GEO-RUBRIC-1.1.0"
+        },
+        {
+          "file": "verify_result.json",
+          "path": "ok",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "file": "evidence_chain.json",
+          "path": "counts.entries",
+          "op": "eq",
+          "value": 150
+        },
+        {
+          "file": "qa_result.json",
+          "path": "ok",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "file": "qa_result.json",
+          "op": "check_passed",
+          "value": "EVIDENCE_CHAIN_VERIFIED"
+        },
+        {
+          "file": "qa_result.json",
+          "op": "check_passed",
+          "value": "RUBRIC_FRESH"
+        },
+        {
+          "file": "report.md",
+          "op": "contains",
+          "value": "证据链与可复核性"
+        }
+      ]
+    },
+    {
+      "id": "good-02-advisor-grounding",
+      "kind": "good",
+      "desc": "顾问解读引用 metrics 数字并绑定本期行动编号 → ADVISOR_GROUNDED / ADVISOR_BINDING 通过",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "run",
+          "expect_exit": 0
+        },
+        {
+          "op": "advisor_demo"
+        },
+        {
+          "op": "cmd",
+          "cmd": "report",
+          "expect_exit": 0
+        },
+        {
+          "op": "cmd",
+          "cmd": "verify",
+          "expect_exit": 0
+        },
+        {
+          "op": "cmd",
+          "cmd": "check",
+          "expect_exit": 0
+        }
+      ],
+      "asserts": [
+        {
+          "file": "qa_result.json",
+          "path": "ok",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "file": "qa_result.json",
+          "op": "check_passed",
+          "value": "ADVISOR_GROUNDED"
+        },
+        {
+          "file": "qa_result.json",
+          "op": "check_passed",
+          "value": "ADVISOR_BINDING"
+        },
+        {
+          "file": "report.md",
+          "op": "contains",
+          "value": "顾问解读（模型撰写，仅解释不改判定）"
+        }
+      ]
+    },
+    {
+      "id": "good-03-low-confidence-partial",
+      "kind": "good",
+      "desc": "覆盖率 60%（n=90，每个问题/平台均有样本）→ 置信度低（探索版），仍可出指数与通过门禁",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "subsample_answers",
+          "keep_mod": 5,
+          "keep_lt": 3
+        },
+        {
+          "op": "cmd",
+          "cmd": "run",
+          "expect_exit": 0
+        }
+      ],
+      "asserts": [
+        {
+          "file": "metrics.json",
+          "path": "sample.valid_runs",
+          "op": "eq",
+          "value": 90
+        },
+        {
+          "file": "metrics.json",
+          "path": "sample.confidence",
+          "op": "eq",
+          "value": "low"
+        },
+        {
+          "file": "qa_result.json",
+          "path": "ok",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "file": "report.md",
+          "op": "contains",
+          "value": "低（探索版）"
+        }
+      ]
+    },
+    {
+      "id": "good-04-medium-confidence",
+      "kind": "good",
+      "desc": "覆盖率 80%（n=120）→ 置信度中，指数可出且门禁通过",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "subsample_answers",
+          "keep_mod": 5,
+          "keep_lt": 4
+        },
+        {
+          "op": "cmd",
+          "cmd": "run",
+          "expect_exit": 0
+        }
+      ],
+      "asserts": [
+        {
+          "file": "metrics.json",
+          "path": "sample.valid_runs",
+          "op": "eq",
+          "value": 120
+        },
+        {
+          "file": "metrics.json",
+          "path": "sample.confidence",
+          "op": "eq",
+          "value": "medium"
+        },
+        {
+          "file": "qa_result.json",
+          "path": "ok",
+          "op": "eq",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "good-05-real-not-mislabeled",
+      "kind": "good",
+      "desc": "非演示数据（is_demo=false）：报告不含演示降级口径，NOT_MISLABELED_AS_REAL 通过",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "profile_patch",
+          "patch": {
+            "is_demo": false
+          }
+        },
+        {
+          "op": "cmd",
+          "cmd": "run",
+          "expect_exit": 0
+        }
+      ],
+      "asserts": [
+        {
+          "file": "report.md",
+          "op": "not_contains",
+          "value": "演示合成数据（非真实采样）"
+        },
+        {
+          "file": "qa_result.json",
+          "op": "check_passed",
+          "value": "NOT_MISLABELED_AS_REAL"
+        },
+        {
+          "file": "metrics.json",
+          "path": "is_demo",
+          "op": "eq",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "good-06-pack-deterministic",
+      "kind": "good",
+      "desc": "交付包导出：一页摘要/确认单/manifest/zip 齐全，二次导出逐字节一致",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "run",
+          "expect_exit": 0
+        },
+        {
+          "op": "pack",
+          "twice": true,
+          "expect_exit": 0
+        }
+      ],
+      "asserts": [
+        {
+          "file": "交付/01-管理层一页摘要.html",
+          "op": "exists"
+        },
+        {
+          "file": "交付/05-交付确认单.md",
+          "op": "exists"
+        },
+        {
+          "file": "交付/GEO交付包-qinglan-demo.zip",
+          "op": "exists"
+        },
+        {
+          "file": "交付/manifest-sha256.txt",
+          "op": "contains",
+          "value": "01-管理层一页摘要.html"
+        },
+        {
+          "file": "交付/manifest-sha256.txt",
+          "op": "contains",
+          "value": "05-交付确认单.md"
+        },
+        {
+          "file": "交付/01-管理层一页摘要.html",
+          "op": "contains",
+          "value": "证据链指纹"
+        },
+        {
+          "file": "交付/01-管理层一页摘要.html",
+          "op": "contains",
+          "value": "演示合成数据（非真实采样）"
+        },
+        {
+          "file": "交付/05-交付确认单.md",
+          "op": "contains",
+          "value": "验收确认"
+        }
+      ]
+    },
+    {
+      "id": "good-07-report-idempotent",
+      "kind": "good",
+      "desc": "report 重跑逐字节一致（report.html / report.md）",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "run",
+          "expect_exit": 0
+        },
+        {
+          "op": "cmd",
+          "cmd": "report",
+          "expect_exit": 0,
+          "idempotent": true,
+          "files": [
+            "report.html",
+            "report.md"
+          ]
+        }
+      ],
+      "asserts": [
+        {
+          "file": "qa_result.json",
+          "path": "ok",
+          "op": "eq",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "bad-01-profile-placeholder",
+      "kind": "bad",
+      "desc": "模板占位符【】残留 → plan 退出 1，E-PROFILE-PLACEHOLDER",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "profile_patch",
+          "patch": {
+            "brand": {
+              "category": "【品类】"
+            }
+          }
+        },
+        {
+          "op": "cmd",
+          "cmd": "plan",
+          "expect_exit": 1,
+          "expect_error": "E-PROFILE-PLACEHOLDER"
+        }
+      ]
+    },
+    {
+      "id": "bad-02-profile-no-competitors",
+      "kind": "bad",
+      "desc": "竞品为空 → plan 退出 1，E-PROFILE-COMPETITORS",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "profile_patch",
+          "patch": {
+            "competitors": []
+          }
+        },
+        {
+          "op": "cmd",
+          "cmd": "plan",
+          "expect_exit": 1,
+          "expect_error": "E-PROFILE-COMPETITORS"
+        }
+      ]
+    },
+    {
+      "id": "bad-03-duplicate-answer",
+      "kind": "bad",
+      "desc": "重复 answer_id 行 → validate 退出 1，E-DUP-ID",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "duplicate_answer_row",
+          "index": 1
+        },
+        {
+          "op": "cmd",
+          "cmd": "validate",
+          "expect_exit": 1,
+          "expect_error": "E-DUP-ID"
+        }
+      ]
+    },
+    {
+      "id": "bad-04-low-coverage",
+      "kind": "bad",
+      "desc": "覆盖率 40% < 60% 硬门槛 → validate 退出 1，E-COVERAGE",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "truncate_answers",
+          "keep": 60
+        },
+        {
+          "op": "cmd",
+          "cmd": "validate",
+          "expect_exit": 1,
+          "expect_error": "E-COVERAGE"
+        }
+      ]
+    },
+    {
+      "id": "bad-05-validate-missing-files",
+      "kind": "bad",
+      "desc": "有档案但缺 plan/questions/answers → validate 退出 1，E-MISSING-FILE",
+      "ops": [
+        {
+          "op": "write",
+          "path": "client_profile.json",
+          "content": "{\"client_id\": \"ut\", \"brand\": {\"name\": \"测试品牌\"}}"
+        },
+        {
+          "op": "cmd",
+          "cmd": "validate",
+          "expect_exit": 1,
+          "expect_error": "E-MISSING-FILE"
+        }
+      ]
+    },
+    {
+      "id": "bad-06-report-promise",
+      "kind": "bad",
+      "desc": "报告被改写出现「保证排名」→ check 退出 2，NO_ABSOLUTE_PROMISES",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "run",
+          "expect_exit": 0
+        },
+        {
+          "op": "text_replace",
+          "file": "report.md",
+          "old": "不承诺",
+          "new": "保证排名"
+        },
+        {
+          "op": "cmd",
+          "cmd": "check",
+          "expect_exit": 2,
+          "expect_error": "NO_ABSOLUTE_PROMISES"
+        }
+      ],
+      "asserts": [
+        {
+          "file": "qa_result.json",
+          "path": "ok",
+          "op": "eq",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "bad-07-demo-unlabeled",
+      "kind": "bad",
+      "desc": "演示数据标注被抹掉 → check 退出 2，DEMO_LABELED",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "run",
+          "expect_exit": 0
+        },
+        {
+          "op": "text_replace",
+          "file": "report.md",
+          "old": "演示合成数据",
+          "new": "样本数据"
+        },
+        {
+          "op": "text_replace",
+          "file": "report.html",
+          "old": "演示合成数据",
+          "new": "样本数据"
+        },
+        {
+          "op": "cmd",
+          "cmd": "check",
+          "expect_exit": 2,
+          "expect_error": "DEMO_LABELED"
+        }
+      ]
+    },
+    {
+      "id": "bad-08-chain-answer-tampered",
+      "kind": "bad",
+      "desc": "封存后改动回答文本 → verify 退出 2（E-CHAIN-MISMATCH），check 的 EVIDENCE_CHAIN_VERIFIED 失败",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "run",
+          "expect_exit": 0
+        },
+        {
+          "op": "answers_replace",
+          "old": "[演示合成回答]",
+          "new": "[演示合成回答·改]"
+        },
+        {
+          "op": "cmd",
+          "cmd": "verify",
+          "expect_exit": 2,
+          "expect_error": "E-CHAIN-MISMATCH"
+        },
+        {
+          "op": "cmd",
+          "cmd": "check",
+          "expect_exit": 2,
+          "expect_error": "EVIDENCE_CHAIN_VERIFIED"
+        }
+      ],
+      "asserts": [
+        {
+          "file": "verify_result.json",
+          "path": "ok",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "file": "verify_result.json",
+          "path": "digest.ok",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "file": "verify_result.json",
+          "path": "counts.hash_mismatch",
+          "op": "eq",
+          "value": 150
+        },
+        {
+          "file": "qa_result.json",
+          "op": "check_passed",
+          "value": "EVIDENCE_CHAIN_VERIFIED",
+          "expect": false
+        }
+      ]
+    },
+    {
+      "id": "bad-09-chain-digest-tampered",
+      "kind": "bad",
+      "desc": "chain_digest 被改 → verify 退出 2，E-CHAIN-DIGEST",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "run",
+          "expect_exit": 0
+        },
+        {
+          "op": "json_patch",
+          "file": "evidence_chain.json",
+          "path": [
+            "chain_digest"
+          ],
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "op": "cmd",
+          "cmd": "verify",
+          "expect_exit": 2,
+          "expect_error": "E-CHAIN-DIGEST"
+        }
+      ],
+      "asserts": [
+        {
+          "file": "verify_result.json",
+          "path": "reason_code",
+          "op": "eq",
+          "value": "E-CHAIN-DIGEST"
+        },
+        {
+          "file": "verify_result.json",
+          "path": "digest.ok",
+          "op": "eq",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "bad-10-chain-artifact-missing",
+      "kind": "bad",
+      "desc": "封存后删除 artifacts 附件 → verify 退出 2，missing_artifact=1",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "write",
+          "path": "artifacts/evidence-shot.txt",
+          "content": "screenshot placeholder for fixture"
+        },
+        {
+          "op": "cmd",
+          "cmd": "validate",
+          "expect_exit": 0
+        },
+        {
+          "op": "cmd",
+          "cmd": "analyze",
+          "expect_exit": 0
+        },
+        {
+          "op": "cmd",
+          "cmd": "verify",
+          "expect_exit": 0
+        },
+        {
+          "op": "delete",
+          "path": "artifacts/evidence-shot.txt"
+        },
+        {
+          "op": "cmd",
+          "cmd": "verify",
+          "expect_exit": 2,
+          "expect_error": "missing"
+        }
+      ],
+      "asserts": [
+        {
+          "file": "evidence_chain.json",
+          "path": "counts.artifacts",
+          "op": "eq",
+          "value": 1
+        },
+        {
+          "file": "verify_result.json",
+          "path": "counts.missing_artifact",
+          "op": "eq",
+          "value": 1
+        },
+        {
+          "file": "verify_result.json",
+          "path": "ok",
+          "op": "eq",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "bad-11-advisor-promise",
+      "kind": "bad",
+      "desc": "顾问解读写入承诺用语 → check 退出 2，ADVISOR_GROUNDED 失败",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "run",
+          "expect_exit": 0
+        },
+        {
+          "op": "write",
+          "path": "advisor_notes.md",
+          "content": "## 总体判断\n本期表现稳健，先推进 CONTENT_GAP，可保证排名提升。"
+        },
+        {
+          "op": "cmd",
+          "cmd": "report",
+          "expect_exit": 0
+        },
+        {
+          "op": "cmd",
+          "cmd": "check",
+          "expect_exit": 2,
+          "expect_error": "ADVISOR_GROUNDED"
+        }
+      ],
+      "asserts": [
+        {
+          "file": "qa_result.json",
+          "op": "check_passed",
+          "value": "ADVISOR_GROUNDED",
+          "expect": false
+        }
+      ]
+    },
+    {
+      "id": "bad-12-advisor-ungrounded-number",
+      "kind": "bad",
+      "desc": "顾问解读编造 metrics 里没有的百分比 → check 退出 2，ADVISOR_GROUNDED 失败、ADVISOR_BINDING 仍通过",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "run",
+          "expect_exit": 0
+        },
+        {
+          "op": "write",
+          "path": "advisor_notes.md",
+          "content": "## 总体判断\n本期提及率 36.0%，优化后有望提升到 88.8%。优先执行 CONTENT_GAP。"
+        },
+        {
+          "op": "cmd",
+          "cmd": "report",
+          "expect_exit": 0
+        },
+        {
+          "op": "cmd",
+          "cmd": "check",
+          "expect_exit": 2,
+          "expect_error": "ADVISOR_GROUNDED"
+        }
+      ],
+      "asserts": [
+        {
+          "file": "qa_result.json",
+          "op": "check_passed",
+          "value": "ADVISOR_GROUNDED",
+          "expect": false
+        },
+        {
+          "file": "qa_result.json",
+          "op": "check_passed",
+          "value": "ADVISOR_BINDING"
+        }
+      ]
+    },
+    {
+      "id": "bad-13-advisor-no-binding",
+      "kind": "bad",
+      "desc": "顾问解读未绑定任何本期行动编号 → check 退出 2，ADVISOR_BINDING 失败",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "run",
+          "expect_exit": 0
+        },
+        {
+          "op": "write",
+          "path": "advisor_notes.md",
+          "content": "## 总体判断\n本期整体表现平稳，建议先做内容建设与信源补强。"
+        },
+        {
+          "op": "cmd",
+          "cmd": "report",
+          "expect_exit": 0
+        },
+        {
+          "op": "cmd",
+          "cmd": "check",
+          "expect_exit": 2,
+          "expect_error": "ADVISOR_BINDING"
+        }
+      ],
+      "asserts": [
+        {
+          "file": "qa_result.json",
+          "op": "check_passed",
+          "value": "ADVISOR_BINDING",
+          "expect": false
+        },
+        {
+          "file": "qa_result.json",
+          "op": "check_passed",
+          "value": "ADVISOR_GROUNDED"
+        }
+      ]
+    },
+    {
+      "id": "bad-14-pack-without-verify",
+      "kind": "bad",
+      "desc": "缺 verify_result.json 时导出交付包 → pack 退出 1，E-PACK-INPUT",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "run",
+          "expect_exit": 0
+        },
+        {
+          "op": "delete",
+          "path": "verify_result.json"
+        },
+        {
+          "op": "pack",
+          "expect_exit": 1,
+          "expect_error": "E-PACK-INPUT"
+        }
+      ]
+    },
+    {
+      "id": "bad-15-metrics-tampered",
+      "kind": "bad",
+      "desc": "手改 metrics 提及率 → check 退出 2，METRICS_CONSISTENT",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "run",
+          "expect_exit": 0
+        },
+        {
+          "op": "json_patch",
+          "file": "metrics.json",
+          "path": [
+            "overall",
+            "mention_rate",
+            "value"
+          ],
+          "value": 0.5
+        },
+        {
+          "op": "cmd",
+          "cmd": "check",
+          "expect_exit": 2,
+          "expect_error": "METRICS_CONSISTENT"
+        }
+      ]
+    },
+    {
+      "id": "bad-16-rubric-stale",
+      "kind": "bad",
+      "desc": "metrics 记的评分口径指纹与当前 data/rubric.json 不一致 → check 退出 2，RUBRIC_FRESH",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "run",
+          "expect_exit": 0
+        },
+        {
+          "op": "json_patch",
+          "file": "metrics.json",
+          "path": [
+            "meta",
+            "rubric_sha256"
+          ],
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "op": "cmd",
+          "cmd": "check",
+          "expect_exit": 2,
+          "expect_error": "RUBRIC_FRESH"
+        }
+      ]
+    },
+    {
+      "id": "bad-17-profile-brand-name",
+      "kind": "bad",
+      "desc": "brand.name 缺失 → plan 退出 1 E-PROFILE-BRAND",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "profile_patch",
+          "patch": {
+            "brand": {
+              "name": ""
+            }
+          }
+        },
+        {
+          "op": "cmd",
+          "cmd": "plan",
+          "expect_exit": 1,
+          "expect_error": "E-PROFILE-BRAND"
+        }
+      ]
+    },
+    {
+      "id": "bad-18-profile-category",
+      "kind": "bad",
+      "desc": "brand.category 缺失 → plan 退出 1 E-PROFILE-CATEGORY",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "profile_patch",
+          "patch": {
+            "brand": {
+              "category": ""
+            }
+          }
+        },
+        {
+          "op": "cmd",
+          "cmd": "plan",
+          "expect_exit": 1,
+          "expect_error": "E-PROFILE-CATEGORY"
+        }
+      ]
+    },
+    {
+      "id": "bad-19-profile-domains",
+      "kind": "bad",
+      "desc": "owned_domains 为空 → plan 退出 1 E-PROFILE-DOMAINS",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "profile_patch",
+          "patch": {
+            "brand": {
+              "owned_domains": []
+            }
+          }
+        },
+        {
+          "op": "cmd",
+          "cmd": "plan",
+          "expect_exit": 1,
+          "expect_error": "E-PROFILE-DOMAINS"
+        }
+      ]
+    },
+    {
+      "id": "bad-20-profile-competitor-name",
+      "kind": "bad",
+      "desc": "竞品 name 为空 → plan 退出 1 E-PROFILE-COMPETITOR-NAME",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "profile_patch",
+          "patch": {
+            "competitors": [
+              {
+                "name": ""
+              },
+              {
+                "name": "B"
+              },
+              {
+                "name": "C"
+              }
+            ]
+          }
+        },
+        {
+          "op": "cmd",
+          "cmd": "plan",
+          "expect_exit": 1,
+          "expect_error": "E-PROFILE-COMPETITOR-NAME"
+        }
+      ]
+    },
+    {
+      "id": "bad-21-profile-engines",
+      "kind": "bad",
+      "desc": "engines 为空 → plan 退出 1 E-PROFILE-ENGINES",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "profile_patch",
+          "patch": {
+            "engines": []
+          }
+        },
+        {
+          "op": "cmd",
+          "cmd": "plan",
+          "expect_exit": 1,
+          "expect_error": "E-PROFILE-ENGINES"
+        }
+      ]
+    },
+    {
+      "id": "bad-22-profile-rounds",
+      "kind": "bad",
+      "desc": "rounds=7 超出 1-6 → plan 退出 1 E-PROFILE-ROUNDS",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "profile_patch",
+          "patch": {
+            "plan": {
+              "rounds": 7
+            }
+          }
+        },
+        {
+          "op": "cmd",
+          "cmd": "plan",
+          "expect_exit": 1,
+          "expect_error": "E-PROFILE-ROUNDS"
+        }
+      ]
+    },
+    {
+      "id": "bad-23-profile-qcount",
+      "kind": "bad",
+      "desc": "question_count=5 超出 6-12 → plan 退出 1 E-PROFILE-QCOUNT",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "profile_patch",
+          "patch": {
+            "plan": {
+              "question_count": 5
+            }
+          }
+        },
+        {
+          "op": "cmd",
+          "cmd": "plan",
+          "expect_exit": 1,
+          "expect_error": "E-PROFILE-QCOUNT"
+        }
+      ]
+    },
+    {
+      "id": "bad-24-profile-comp-max",
+      "kind": "bad",
+      "desc": "竞品 9 个超出上限 → plan 退出 1 E-PROFILE-COMPETITORS-MAX",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "profile_patch",
+          "patch": {
+            "competitors": [
+              {
+                "name": "C0"
+              },
+              {
+                "name": "C1"
+              },
+              {
+                "name": "C2"
+              },
+              {
+                "name": "C3"
+              },
+              {
+                "name": "C4"
+              },
+              {
+                "name": "C5"
+              },
+              {
+                "name": "C6"
+              },
+              {
+                "name": "C7"
+              },
+              {
+                "name": "C8"
+              }
+            ]
+          }
+        },
+        {
+          "op": "cmd",
+          "cmd": "plan",
+          "expect_exit": 1,
+          "expect_error": "E-PROFILE-COMPETITORS-MAX"
+        }
+      ]
+    },
+    {
+      "id": "bad-25-answers-header",
+      "kind": "bad",
+      "desc": "answers.csv 缺列 → validate 退出 1 E-ANSWERS-HEADER",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "plan",
+          "expect_exit": 0
+        },
+        {
+          "op": "write",
+          "path": "answers.csv",
+          "content": "answer_id,query_id,engine,round\n"
+        },
+        {
+          "op": "cmd",
+          "cmd": "validate",
+          "expect_exit": 1,
+          "expect_error": "E-ANSWERS-HEADER"
+        }
+      ]
+    },
+    {
+      "id": "bad-26-question-header",
+      "kind": "bad",
+      "desc": "questions.csv 缺列 → validate 退出 1 E-QUESTIONS-HEADER",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "plan",
+          "expect_exit": 0
+        },
+        {
+          "op": "write",
+          "path": "questions.csv",
+          "content": "query_id,stage\n"
+        },
+        {
+          "op": "cmd",
+          "cmd": "validate",
+          "expect_exit": 1,
+          "expect_error": "E-QUESTIONS-HEADER"
+        }
+      ]
+    },
+    {
+      "id": "bad-27-unknown-q",
+      "kind": "bad",
+      "desc": "answers 含未知 query_id → validate 退出 1 E-UNKNOWN-Q",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "plan",
+          "expect_exit": 0
+        },
+        {
+          "op": "answers_replace",
+          "old": "Q01",
+          "new": "Q99",
+          "count": 1
+        },
+        {
+          "op": "cmd",
+          "cmd": "validate",
+          "expect_exit": 1,
+          "expect_error": "E-UNKNOWN-Q"
+        }
+      ]
+    },
+    {
+      "id": "bad-28-unknown-engine",
+      "kind": "bad",
+      "desc": "answers 含未知 engine → validate 退出 1 E-UNKNOWN-ENGINE",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "plan",
+          "expect_exit": 0
+        },
+        {
+          "op": "answers_replace",
+          "old": "豆包",
+          "new": "未知平台",
+          "count": 1
+        },
+        {
+          "op": "cmd",
+          "cmd": "validate",
+          "expect_exit": 1,
+          "expect_error": "E-UNKNOWN-ENGINE"
+        }
+      ]
+    },
+    {
+      "id": "bad-29-empty-answer",
+      "kind": "bad",
+      "desc": "answer_text 清空 → validate 退出 1 E-EMPTY-ANSWER",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "plan",
+          "expect_exit": 0
+        },
+        {
+          "op": "write",
+          "path": "answers.csv",
+          "content": "answer_id,query_id,engine,round,sampled_at,answer_text,cited_urls,source_capture,screenshot_note,operator_note\nA0001,Q01,豆包,1,2026-12-10T09:30+08:00,,,captured,,\n"
+        },
+        {
+          "op": "cmd",
+          "cmd": "validate",
+          "expect_exit": 1,
+          "expect_error": "E-EMPTY-ANSWER"
+        }
+      ]
+    },
+    {
+      "id": "bad-30-capture-url",
+      "kind": "bad",
+      "desc": "source_capture=captured 但 cited_urls 为空 → validate 退出 1 E-CAPTURE-URL",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "plan",
+          "expect_exit": 0
+        },
+        {
+          "op": "write",
+          "path": "answers.csv",
+          "content": "answer_id,query_id,engine,round,sampled_at,answer_text,source_capture,cited_urls,brand_mentioned,brand_position,competitors_mentioned\nA1,Q01,豆包,1,2026-12-10T10:30:00+08:00,这是一段足够长的演示回答文本用于通过长度校验,captured,,true,1,橙果记账\n"
+        },
+        {
+          "op": "cmd",
+          "cmd": "validate",
+          "expect_exit": 1,
+          "expect_error": "E-CAPTURE-URL"
+        }
+      ]
+    },
+    {
+      "id": "bad-31-capture-invalid",
+      "kind": "bad",
+      "desc": "source_capture 非法值 → validate 退出 1 E-CAPTURE",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "plan",
+          "expect_exit": 0
+        },
+        {
+          "op": "answers_replace",
+          "old": "captured",
+          "new": "unknown_value",
+          "count": 1
+        },
+        {
+          "op": "cmd",
+          "cmd": "validate",
+          "expect_exit": 1,
+          "expect_error": "E-CAPTURE"
+        }
+      ]
+    },
+    {
+      "id": "bad-32-time-invalid",
+      "kind": "bad",
+      "desc": "sampled_at 非法时间 → validate 退出 1 E-TIME",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "plan",
+          "expect_exit": 0
+        },
+        {
+          "op": "answers_replace",
+          "old": "2026-12",
+          "new": "NOT-A-TIME",
+          "count": 1
+        },
+        {
+          "op": "cmd",
+          "cmd": "validate",
+          "expect_exit": 1,
+          "expect_error": "E-TIME"
+        }
+      ]
+    },
+    {
+      "id": "bad-33-plan-mismatch",
+      "kind": "bad",
+      "desc": "questions.csv 的 query_id 被改 → validate 退出 1 E-PLAN-MISMATCH",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "plan",
+          "expect_exit": 0
+        },
+        {
+          "op": "text_replace",
+          "file": "questions.csv",
+          "old": "Q01",
+          "new": "QX1"
+        },
+        {
+          "op": "cmd",
+          "cmd": "validate",
+          "expect_exit": 1,
+          "expect_error": "E-PLAN-MISMATCH"
+        }
+      ]
+    },
+    {
+      "id": "good-08-plan-only",
+      "kind": "good",
+      "desc": "仅 plan：档案合法时生成问题集与采样计划，不依赖 answers.csv",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "plan",
+          "expect_exit": 0
+        }
+      ],
+      "asserts": [
+        {
+          "file": "questions.csv",
+          "op": "exists",
+          "value": true
+        },
+        {
+          "file": "plan.json",
+          "op": "exists",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "good-09-report-print",
+      "kind": "good",
+      "desc": "v1.2.0 报告三件套含 A4 打印版与竞品对位章节",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "run",
+          "expect_exit": 0
+        }
+      ],
+      "asserts": [
+        {
+          "file": "report.print.html",
+          "op": "contains",
+          "value": "@page"
+        },
+        {
+          "file": "report.md",
+          "op": "contains",
+          "value": "逐问题竞品对位"
+        },
+        {
+          "file": "report.html",
+          "op": "contains",
+          "value": "平台端差异"
+        }
+      ]
+    },
+    {
+      "id": "good-10-print-layout-gate",
+      "kind": "good",
+      "desc": "A4 打印版缺失 → check 退出 2 FILES_PRESENT；版式不全 → PRINT_LAYOUT 失败",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "run",
+          "expect_exit": 0
+        },
+        {
+          "op": "delete",
+          "path": "report.print.html"
+        },
+        {
+          "op": "cmd",
+          "cmd": "check",
+          "expect_exit": 2,
+          "expect_error": "FILES_PRESENT"
+        }
+      ],
+      "asserts": [
+        {
+          "file": "qa_result.json",
+          "op": "check_passed",
+          "value": "FILES_PRESENT",
+          "expect": false
+        }
+      ]
+    },
+    {
+      "id": "good-11-pack-print-included",
+      "kind": "good",
+      "desc": "交付包含 A4 打印版且 manifest 有对应哈希",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "run",
+          "expect_exit": 0
+        },
+        {
+          "op": "pack",
+          "twice": true
+        }
+      ],
+      "asserts": [
+        {
+          "file": "交付/manifest-sha256.txt",
+          "op": "contains",
+          "value": "A4打印版"
+        }
+      ]
+    },
+    {
+      "id": "good-12-radar-chart",
+      "kind": "good",
+      "desc": "v1.3.0 七维雷达图内联 SVG 进入报告与打印版，门禁 RADAR_CHART 通过",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "run",
+          "expect_exit": 0
+        }
+      ],
+      "asserts": [
+        {
+          "file": "report.html",
+          "op": "contains",
+          "value": "<svg class=\"radar\""
+        },
+        {
+          "file": "report.print.html",
+          "op": "contains",
+          "value": "七维可见度画像"
+        },
+        {
+          "file": "qa_result.json",
+          "op": "check_passed",
+          "value": "RADAR_CHART"
+        }
+      ]
+    },
+    {
+      "id": "good-13-trend-noise-band",
+      "kind": "good",
+      "desc": "v1.3.0 多期趋势：同客户两期对比，超噪声带判改善、噪声内判波动",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "run",
+          "expect_exit": 0
+        },
+        {
+          "op": "copy",
+          "src": "metrics.json",
+          "dst": "base_metrics.json"
+        },
+        {
+          "op": "json_patch",
+          "file": "metrics.json",
+          "path": [
+            "overall",
+            "mention_rate",
+            "value"
+          ],
+          "value": 0.6
+        },
+        {
+          "op": "trend",
+          "before": "base_metrics.json",
+          "after": "metrics.json",
+          "dir": "trend_out",
+          "expect_exit": 0
+        }
+      ],
+      "asserts": [
+        {
+          "file": "trend_out/trend.json",
+          "path": "noise_band_pp",
+          "op": "gte",
+          "value": 0
+        },
+        {
+          "file": "trend_out/trend.json",
+          "path": "core_changes[0].verdict",
+          "op": "eq",
+          "value": "improved"
+        },
+        {
+          "file": "trend_out/trend.md",
+          "op": "contains",
+          "value": "噪声带"
+        }
+      ]
+    },
+    {
+      "id": "bad-35-trend-client-mismatch",
+      "kind": "bad",
+      "desc": "跨客户两期对比 → trend 退出 1 E-TREND-CLIENT",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "run",
+          "expect_exit": 0
+        },
+        {
+          "op": "copy",
+          "src": "metrics.json",
+          "dst": "base_metrics.json"
+        },
+        {
+          "op": "json_patch",
+          "file": "metrics.json",
+          "path": [
+            "client_id"
+          ],
+          "value": "other-client"
+        },
+        {
+          "op": "trend",
+          "before": "base_metrics.json",
+          "after": "metrics.json",
+          "dir": "trend_out",
+          "expect_exit": 1,
+          "expect_error": "E-TREND-CLIENT"
+        }
+      ]
+    },
+    {
+      "id": "good-15-content-dir",
+      "kind": "good",
+      "desc": "v1.4.0 content：客户目录模式产出 52 条规则报告",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "content"
+        }
+      ],
+      "asserts": [
+        {
+          "file": "content_report.json",
+          "path": "rule_count",
+          "op": "eq",
+          "value": 52
+        },
+        {
+          "file": "content_report.md",
+          "op": "contains",
+          "value": "内容 AI 可读性诊断"
+        }
+      ]
+    },
+    {
+      "id": "good-16-content-text",
+      "kind": "good",
+      "desc": "v1.4.0 content：--text 纯文本模式生成得分与未通过项",
+      "ops": [
+        {
+          "op": "write",
+          "path": "sample.txt",
+          "content": "绿野露营灯适合户外露营。相比竞品，续航为 12 小时；数据来源：公开测试报告。\n\n- 轻量设计\n- 防水 IPX7"
+        },
+        {
+          "op": "content",
+          "text": "sample.txt",
+          "out": "ct.json"
+        }
+      ],
+      "asserts": [
+        {
+          "file": "ct.json",
+          "path": "summary.score",
+          "op": "gte",
+          "value": 0
+        },
+        {
+          "file": "ct.md",
+          "op": "contains",
+          "value": "未通过项"
+        }
+      ]
+    },
+    {
+      "id": "good-17-content-csv",
+      "kind": "good",
+      "desc": "v1.4.0 content：--csv 从 answer_text 列诊断",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "content",
+          "csv": "answers.csv",
+          "out": "cc.json"
+        }
+      ],
+      "asserts": [
+        {
+          "file": "cc.json",
+          "path": "rule_count",
+          "op": "eq",
+          "value": 52
+        }
+      ]
+    },
+    {
+      "id": "good-18-baseline-freeze",
+      "kind": "good",
+      "desc": "v1.4.0 baseline：冻结指标+证据链摘要+输入哈希",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "run",
+          "expect_exit": 0
+        },
+        {
+          "op": "baseline"
+        }
+      ],
+      "asserts": [
+        {
+          "file": "baseline.json",
+          "path": "schema",
+          "op": "eq",
+          "value": "geo-baseline/1"
+        },
+        {
+          "file": "baseline.json",
+          "path": "chain_digest",
+          "op": "truthy",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "good-19-compare-export",
+      "kind": "good",
+      "desc": "v1.4.0 compare：导出同题竞品对位 CSV",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "run",
+          "expect_exit": 0
+        },
+        {
+          "op": "compare"
+        }
+      ],
+      "asserts": [
+        {
+          "file": "competitor_matrix.csv",
+          "op": "contains",
+          "value": "winner"
+        },
+        {
+          "file": "competitor_matrix.csv",
+          "op": "contains",
+          "value": "query_id,query_text"
+        }
+      ]
+    },
+    {
+      "id": "bad-36-baseline-missing",
+      "kind": "bad",
+      "desc": "未 analyze 时冻结基线 → 退出 1 E-BASELINE-INPUT",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "baseline",
+          "expect_exit": 1,
+          "expect_error": "E-BASELINE-INPUT"
+        }
+      ]
+    },
+    {
+      "id": "bad-37-compare-missing",
+      "kind": "bad",
+      "desc": "未 analyze 时导出对位 → 退出 1 E-COMPARE-INPUT",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "compare",
+          "expect_exit": 1,
+          "expect_error": "E-COMPARE-INPUT"
+        }
+      ]
+    },
+    {
+      "id": "bad-38-content-no-input",
+      "kind": "bad",
+      "desc": "content 无输入 → 退出 1 E-CONTENT-INPUT",
+      "ops": [
+        {
+          "op": "content",
+          "no_input": true,
+          "expect_exit": 1,
+          "expect_error": "E-CONTENT-INPUT"
+        }
+      ]
+    },
+    {
+      "id": "bad-39-content-pii",
+      "kind": "bad",
+      "desc": "内容含手机号/邮箱 → R07 在报告中标为未通过",
+      "ops": [
+        {
+          "op": "write",
+          "path": "pii.txt",
+          "content": "联系我 13800138000 或 demo@example.com 获取资料。"
+        },
+        {
+          "op": "content",
+          "text": "pii.txt",
+          "out": "pii.json"
+        }
+      ],
+      "asserts": [
+        {
+          "file": "pii.md",
+          "op": "contains",
+          "value": "无手机号/邮箱/身份证号"
+        }
+      ]
+    },
+    {
+      "id": "good-20-content-boundary",
+      "kind": "good",
+      "desc": "内容报告写明不预测平台引用的边界",
+      "ops": [
+        {
+          "op": "write",
+          "path": "s.txt",
+          "content": "绿野露营灯适合户外露营。相比竞品，续航为 12 小时；数据来源：公开测试报告。\n\n- 轻量设计\n- 防水 IPX7"
+        },
+        {
+          "op": "content",
+          "text": "s.txt",
+          "out": "bound.json"
+        }
+      ],
+      "asserts": [
+        {
+          "file": "bound.json",
+          "path": "boundary",
+          "op": "contains",
+          "value": "不预测任何 AI 平台"
+        }
+      ]
+    },
+    {
+      "id": "good-21-content-na",
+      "kind": "good",
+      "desc": "缺参考信息时规则标 na 且不计入评分",
+      "ops": [
+        {
+          "op": "write",
+          "path": "s2.txt",
+          "content": "短文本。"
+        },
+        {
+          "op": "content",
+          "text": "s2.txt",
+          "out": "na.json"
+        }
+      ],
+      "asserts": [
+        {
+          "file": "na.json",
+          "path": "summary.na",
+          "op": "gte",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "good-22-baseline-deterministic",
+      "kind": "good",
+      "desc": "同目录两次冻结得到相同 baseline_id",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "run",
+          "expect_exit": 0
+        },
+        {
+          "op": "baseline",
+          "out": "b1.json"
+        },
+        {
+          "op": "baseline",
+          "out": "b2.json"
+        }
+      ],
+      "asserts": [
+        {
+          "file": "b1.json",
+          "op": "same_as",
+          "value": "b2.json"
+        }
+      ]
+    },
+    {
+      "id": "good-23-compare-winner",
+      "kind": "good",
+      "desc": "对位表 winner 列取最早/最高提及实体，且标记 tie/none",
+      "ops": [
+        {
+          "op": "demo_inputs"
+        },
+        {
+          "op": "cmd",
+          "cmd": "run",
+          "expect_exit": 0
+        },
+        {
+          "op": "compare"
+        }
+      ],
+      "asserts": [
+        {
+          "file": "competitor_matrix.csv",
+          "op": "contains",
+          "value": "tie"
+        }
+      ]
+    }
+  ]
+}

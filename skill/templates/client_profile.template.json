@@ -1,0 +1,22 @@
+{
+  "client_id": "【客户编号，小写字母数字连字符，如 qinglan-202612】",
+  "is_demo": false,
+  "brand": {
+    "name": "【品牌主名称，必填】",
+    "aliases": ["【别名1】", "【英文名或常用简称，可删】"],
+    "owned_domains": ["【brand.com，必填，可多个】"],
+    "category": "【品类或业务描述，必填，用于生成问题，如 小微企业记账报税软件】",
+    "target_audience": "【目标客户，如 10人以下小微企业】",
+    "description": "【一句话业务说明】",
+    "language": "zh-CN"
+  },
+  "competitors": [
+    {"name": "【竞品1名称，必填】", "aliases": ["【竞品1别名】"], "domains": ["【jingpin1.com】"]},
+    {"name": "【竞品2名称】", "aliases": [], "domains": ["【jingpin2.com】"]},
+    {"name": "【竞品3名称】", "aliases": [], "domains": []}
+  ],
+  "engines": ["豆包", "DeepSeek", "通义千问", "腾讯元宝", "Kimi"],
+  "plan": {"question_count": 10, "rounds": 3},
+  "sampling": {"method": "manual_public_ui", "region": "中国大陆"},
+  "constraints": {"forbidden_claims": ["【禁止使用的承诺性表述】"], "regulated_industry": false}
+}

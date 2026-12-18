@@ -1,0 +1,4 @@
+﻿answer_id,query_id,engine,round,sampled_at,answer_text,cited_urls,source_capture,screenshot_note,operator_note
+A0001,Q01,豆包,1,2026-12-10T10:30:00+08:00,【把 AI 的完整回答原文粘贴到这里，不要摘要或改写，至少 30 字】,https://www.zhihu.com/question/000000|https://example.org/article,captured,【截图文件名，可空】,【异常情况备注，可空】
+A0002,Q01,豆包,2,2026-12-10T10:35:00+08:00,【第二条回答原文】,https://www.zhihu.com/question/000000,captured,,
+A0003,Q01,豆包,3,2026-12-10T10:41:00+08:00,【第三条回答原文】,,none,,

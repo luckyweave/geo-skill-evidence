@@ -1,0 +1,74 @@
+# geo-brand-visibility-audit
+
+把「品牌在 AI 回答里有没有被看见」做成可采证、可复算、可复测、可复核的审计交付物。
+
+零第三方依赖，Python 3.8+ 标准库离线可跑（唯一联网脚本 `site_audit.py` 仅访问用户明确指定的公开官网）。
+
+完整使用流程见 [SKILL.md](SKILL.md)；评分口径见 [methodology.md](references/methodology.md)。
+
+## 命令
+
+| 命令 | 用途 |
+|---|---|
+| `plan` | 由客户档案生成问题集与采样计划 |
+| `validate` | 校验 answers.csv / questions.csv 完整性与覆盖率 |
+| `analyze` | 确定性评分、证据链封存、行动清单 |
+| `verify` | 独立重算逐条 sha256 与 chain_digest |
+| `report` | 生成 report.md / report.html / report.print.html（A4） |
+| `check` | 16 项交付门禁，全部 PASS 才可交付 |
+| `pack` | 导出客户交付包（含 manifest 与 zip） |
+| `trend` | 多期趋势对比，按噪声带判定有效变化（v1.3.0） |
+| `content` | 离线内容 AI 可读性诊断，52 条规则 → content_report.json/md（v1.4.0） |
+| `baseline` | 冻结指标+证据链摘要+输入哈希 → baseline.json（v1.4.0） |
+| `compare` | 逐问题竞品对位导出 → competitor_matrix.csv（v1.4.0） |
+| `qa` | 一键全量回归：selftest + fixtures + demo + 门禁（v1.3.0） |
+| `demo` | 150 条合成样本全流程演示 |
+| `selftest` / `fixtures` / `version` | 离线自测 / 60 条回归 / 版本 |
+
+`site_audit.py` 独立命令：
+
+| 命令 | 用途 |
+|---|---|
+| `site_audit.py <url>` | 站点 AI 就绪度体检：12 项核心 + 16 项扩展 + 27 项联网抓取 = 55 项（需联网，仅公开官网；v1.5.0） |
+| `site_audit.py --advise <site_audit.json> <out.md>` | 离线生成站点改进行动清单，覆盖核心、扩展与联网抓取检查（v1.5.0） |
+| `site_audit.py --selftest` | 离线自测（含 27 项抓取检查、GB18030 解码、SSRF 防护） |
+
+## 快速开始
+
+```bash
+# 1. 环境检查
+python scripts/check_environment.py
+
+# 2. 演示全流程（空目录）
+python scripts/geo_audit.py demo --dir ./demo-out
+
+# 3. 一键全量回归
+python scripts/geo_audit.py qa
+
+# 4. 真实客户：填写 templates/ 后
+python scripts/geo_audit.py run --dir "<客户目录>"
+python scripts/geo_audit.py trend --before "<上期>/metrics.json" --after "<本期>/metrics.json" --dir "<趋势目录>"
+python scripts/geo_audit.py content --dir "<客户目录>"
+python scripts/geo_audit.py baseline --dir "<客户目录>"
+python scripts/geo_audit.py compare --dir "<客户目录>"
+```
+
+## 交付物
+
+- `report.md` / `report.html`：屏幕阅读版报告（含七维雷达图、平台端差异、逐问题竞品对位）
+- `report.print.html`：A4 打印版，浏览器「打印→另存为 PDF」即得 PDF
+- `metrics.json` / `evidence_answers.csv` / `evidence_chain.json` / `verify_result.json`：可复算证据链
+- `trend.json` / `trend.md`：多期趋势对比（v1.3.0）
+- `content_report.json` / `content_report.md`：52 条内容规则诊断（v1.4.0）
+- `baseline.json`：可追溯基线快照（v1.4.0）
+- `competitor_matrix.csv`：逐问题竞品对位（v1.4.0）
+- `qa_result.json`：16 项门禁结果
+
+## 边界
+
+- 不承诺排名、收录或推荐结果
+- 不自动抓取 AI 平台，不读取账号 / API Key / 后台数据
+- 强监管行业只做可见度与信源盘点，不出疗效、收益或合规判断
+- 趋势对比只在同一问题集、平台、轮次下有可比性；未超噪声带的变化按抽样波动处理
+
+署名：Luckyweave

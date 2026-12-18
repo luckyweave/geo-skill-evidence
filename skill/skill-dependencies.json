@@ -1,0 +1,165 @@
+{
+  "schema_version": "1",
+  "capabilities": [
+    "audit-report",
+    "evidence-chain-verify",
+    "delivery-pack",
+    "site-readiness"
+  ],
+  "dependencies": [
+    {
+      "id": "python-runtime",
+      "type": "runtime",
+      "required": true,
+      "auth_type": "none",
+      "capabilities": [
+        "audit-report",
+        "evidence-chain-verify",
+        "delivery-pack"
+      ],
+      "checks": [
+        {
+          "id": "python-38",
+          "type": "python",
+          "required": true,
+          "min_version": "3.8"
+        }
+      ],
+      "setup": {
+        "official_home_url": "https://www.python.org/",
+        "official_docs_url": "https://docs.python.org/3/",
+        "download_url": "https://www.python.org/downloads/",
+        "steps": [
+          "在终端执行 python --version；Windows 若找不到命令，改试 py -3 --version",
+          "若命令不存在或版本低于 3.8，打开官方下载页 https://www.python.org/downloads/ 选择对应系统与架构的 3.8 及以上版本",
+          "Windows 安装时勾选 Add python.exe to PATH 并保留 py 启动器；macOS 与 Linux 使用官方安装包或系统包管理器安装",
+          "不需要安装任何第三方 pip 包（本技能只用标准库），不需要登录账号、不需要 API Key 或任何凭据",
+          "重新打开终端，执行 python --version（或 py -3 --version）确认版本号，再运行 python <技能目录>/scripts/check_environment.py 确认 status=ready"
+        ],
+        "verify": "python <技能目录>/scripts/check_environment.py 返回 status=ready（exit 0）",
+        "security": "只从 python.org 或操作系统官方软件源获取安装包，不执行来源不明的安装脚本；主脚本 geo_audit.py、evidence_chain.py、deliver_pack.py 不联网、不读取凭据；仅可选脚本 site_audit.py 会访问用户指定的公开官网页面",
+        "verified_at": "2026-12-18",
+        "applies_to_version": "Python 3.8+（Windows / macOS / Linux）"
+      },
+      "degradation": [
+        {
+          "capability": "audit-report",
+          "trigger": "环境中没有 Python、解释器版本低于 3.8，或 check_environment.py 返回 needs_setup / unavailable / 退出码 1",
+          "fallback": "只向用户展示上述官方安装与验证步骤，不生成 questions.csv、metrics.json、report.html 等任何产物",
+          "user_input": "",
+          "limitations": "不产出任何指标、指数、行动清单或证据链；不得用模型记忆或手算数字冒充脚本结果",
+          "evidence_label": "未验证",
+          "recovery": "按官方指引安装 Python 3.8 及以上版本后重新运行 scripts/check_environment.py，status=ready 再执行主流程",
+          "stop_condition": "Python 不可用或版本低于 3.8 时停止正式流程，不输出审计报告"
+        },
+        {
+          "capability": "evidence-chain-verify",
+          "trigger": "环境中没有 Python、解释器版本低于 3.8，或 check_environment.py 返回 needs_setup / unavailable",
+          "fallback": "只说明运行环境缺失并停止复核，保留 evidence_chain.json 与 answers.csv 不动，不宣称证据链已通过或不通过",
+          "user_input": "",
+          "limitations": "未执行逐条 sha256 与 chain_digest 复算，不能给出复核结论",
+          "evidence_label": "未验证",
+          "recovery": "安装 Python 3.8 及以上版本并重跑 check_environment.py 后执行 verify --dir <客户目录>",
+          "stop_condition": "环境未就绪时停止复核，不产出 verify_result.json"
+        },
+        {
+          "capability": "delivery-pack",
+          "trigger": "环境中没有 Python、解释器版本低于 3.8，或 check_environment.py 返回 needs_setup / unavailable",
+          "fallback": "只交付已有 report.html / report.md / action_plan.csv 等单件产物，说明交付包（一页摘要、确认单、manifest、zip）未导出",
+          "user_input": "",
+          "limitations": "没有一页摘要、manifest-sha256.txt 与交付 zip；不得手工伪造 manifest 或哈希",
+          "evidence_label": "未验证",
+          "recovery": "安装 Python 3.8 及以上版本，完成 verify 与 check 后运行 pack --dir <客户目录> --output <交付目录>",
+          "stop_condition": "环境未就绪时不导出交付包"
+        }
+      ]
+    },
+    {
+      "id": "public-network",
+      "type": "network",
+      "required": false,
+      "auth_type": "none",
+      "capabilities": [
+        "site-readiness"
+      ],
+      "checks": [
+        {
+          "id": "site-url-reachable",
+          "type": "url",
+          "required": false,
+          "url": "https://www.python.org/",
+          "method": "GET",
+          "expected_status": 200
+        }
+      ],
+      "setup": {
+        "official_home_url": "https://www.python.org/",
+        "official_docs_url": "https://docs.python.org/3/library/urllib.request.html",
+        "download_url": "https://www.python.org/downloads/",
+        "steps": [
+          "该项仅用于可选的站点就绪度体检，不需要额外安装或登录",
+          "确认 Python 3.8+ 已就绪，并保证运行环境允许访问用户指定的公开网站",
+          "执行 site_audit.py <公开网址> --out <客户目录>/site_audit.json 验证连通"
+        ],
+        "verify": "site_audit.py 返回退出码 0 且输出各检查项即为可用；首页抓取失败时退出码 1",
+        "security": "仅访问用户明确指定的公开官网及其同源页面；禁止私网和本地地址；不登录、不读取 Cookie 或凭据",
+        "verified_at": "2026-12-18",
+        "applies_to_version": "Python 3.8+ 标准库 urllib（Windows / macOS / Linux）"
+      },
+      "degradation": [
+        {
+          "capability": "site-readiness",
+          "trigger": "无公开网址、网络受限、站点不可达、首页非 HTML、或脚本退出码 1",
+          "fallback": "跳过站点体检，在报告中标注「站点就绪度未执行」，不编造分数",
+          "user_input": "",
+          "limitations": "不产出站点就绪度分数与 ACCESS_FIX / ONSITE_* 类行动项；可见度主报告不受影响",
+          "evidence_label": "未验证",
+          "recovery": "网络恢复或用户提供可公开访问的官网后重跑 site_audit.py，再 analyze → verify → report → check",
+          "stop_condition": "站点体检失败时不得伪造 site_audit.json 或站点类行动项"
+        }
+      ]
+    }
+  ],
+  "functional_degradations": [
+    {
+      "capability": "audit-report",
+      "trigger": "环境中没有 Python、解释器版本低于 3.8，或 check_environment.py 返回 needs_setup / unavailable / 退出码 1",
+      "fallback": "只向用户展示上述官方安装与验证步骤，不生成任何审计产物",
+      "user_input": "",
+      "limitations": "不产出任何指标、指数、行动清单或证据链；不得用模型记忆或手算数字冒充脚本结果",
+      "evidence_label": "未验证",
+      "recovery": "安装 Python 3.8 及以上版本后重跑 check_environment.py，status=ready 再执行主流程",
+      "stop_condition": "Python 不可用或版本低于 3.8 时停止正式流程，不输出审计报告"
+    },
+    {
+      "capability": "evidence-chain-verify",
+      "trigger": "环境中没有 Python、解释器版本低于 3.8，或 check_environment.py 返回 needs_setup / unavailable",
+      "fallback": "只说明运行环境缺失并停止复核，保留 evidence_chain.json 不动，不宣称已通过复核",
+      "user_input": "",
+      "limitations": "未执行逐条 sha256 与 chain_digest 复算，不能给出复核结论",
+      "evidence_label": "未验证",
+      "recovery": "安装 Python 3.8 及以上版本并重跑 check_environment.py 后执行 verify",
+      "stop_condition": "环境未就绪时停止复核，不产出 verify_result.json"
+    },
+    {
+      "capability": "delivery-pack",
+      "trigger": "环境中没有 Python、解释器版本低于 3.8，或 check_environment.py 返回 needs_setup / unavailable",
+      "fallback": "只交付已有单件产物并说明交付包未导出",
+      "user_input": "",
+      "limitations": "没有一页摘要、manifest-sha256.txt 与交付 zip；不得手工伪造 manifest 或哈希",
+      "evidence_label": "未验证",
+      "recovery": "安装 Python 3.8 及以上版本，完成 verify 与 check 后运行 pack",
+      "stop_condition": "环境未就绪时不导出交付包"
+    },
+    {
+      "capability": "site-readiness",
+      "trigger": "无公开网址、网络受限、站点不可达、首页非 HTML、或 site_audit.py 退出码 1",
+      "fallback": "跳过站点体检，在报告中标注「站点就绪度未执行」，继续产出可见度主报告",
+      "user_input": "",
+      "limitations": "不产出站点就绪度分数与 ACCESS_FIX / ONSITE_* 类行动项；不把未执行的体检写成通过",
+      "evidence_label": "未验证",
+      "recovery": "网络恢复或用户提供可公开访问的官网后重跑 site_audit.py，再 analyze → verify → report → check",
+      "stop_condition": "站点体检失败时不得伪造 site_audit.json 或站点类行动项"
+    }
+  ]
+}

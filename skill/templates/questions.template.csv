@@ -1,0 +1,3 @@
+﻿query_id,stage,intent_weight,query_text
+Q01,category_recommendation,1.00,【示例问题：有哪些好用的某品类产品？适合某类客户】
+Q02,comparison,1.20,【示例问题：品牌A和竞品B相比，目标客户应该选哪个？】

@@ -1,0 +1,81 @@
+name: GEO Skill - Real OS Matrix
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  matrix:
+    name: ${{ matrix.os }} / py${{ matrix.py }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        py: ['3.8', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.py }}
+
+      - name: Environment fingerprint
+        run: |
+          python --version
+          uname -a
+          pwd
+          echo "runner.os=${{ runner.os }}"
+
+      - name: 1. Environment check
+        run: python skill/scripts/check_environment.py
+
+      - name: 2. geo_audit selftest
+        run: python skill/scripts/geo_audit.py selftest
+
+      - name: 3. site_audit selftest (27 crawl checks)
+        run: python skill/scripts/site_audit.py --selftest
+
+      - name: 4. Fixtures (60 cases)
+        run: python skill/scripts/geo_audit.py fixtures
+
+      - name: 5. Full QA regression
+        run: python skill/scripts/geo_audit.py qa
+
+      - name: 6. POSIX path - arbitrary cwd + Chinese output dir
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/geo-posix"
+          cd "$RUNNER_TEMP"
+          python "$GITHUB_WORKSPACE/skill/scripts/geo_audit.py" demo --dir "$RUNNER_TEMP/geo-posix" >/dev/null
+          python "$GITHUB_WORKSPACE/skill/scripts/geo_audit.py" pack --dir "$RUNNER_TEMP/geo-posix" --output "$RUNNER_TEMP/geo-posix/交付" >/dev/null
+          test -f "$RUNNER_TEMP/geo-posix/交付/manifest.json" && echo "POSIX+UTF8 path: OK"
+
+      - name: 7. ASCII locale (POSIX C locale simulation)
+        shell: bash
+        env:
+          PYTHONIOENCODING: ascii
+        run: python skill/scripts/geo_audit.py selftest
+
+      - name: 8. Collect evidence
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p evidence
+          {
+            echo "OS: $(uname -a)"
+            echo "Python: $(python --version 2>&1)"
+            echo "Runner: ${{ runner.os }}"
+            echo "Commit: $GITHUB_SHA"
+            echo "RunID: $GITHUB_RUN_ID"
+            echo "Result: $GITHUB_ACTION_STATUS"
+          } > evidence/environment.txt
+          python skill/scripts/geo_audit.py version > evidence/version.txt 2>&1 || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-${{ matrix.os }}-py${{ matrix.py }}
+          path: evidence

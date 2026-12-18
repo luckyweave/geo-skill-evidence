@@ -1,0 +1,39 @@
+{
+  "schema": "geo-audit-rubric/v1",
+  "rubric_version": "GEO-RUBRIC-1.1.0",
+  "snapshot_date": "2026-12-18",
+  "index_scale": 100,
+  "dimensions": [
+    {"id": "D1", "name": "品牌提及率", "weight": 25},
+    {"id": "D2", "name": "首提与位次", "weight": 15},
+    {"id": "D3", "name": "自有信源引用", "weight": 15},
+    {"id": "D4", "name": "竞品声量份额 SoV", "weight": 15},
+    {"id": "D5", "name": "高意图问题覆盖", "weight": 15},
+    {"id": "D6", "name": "跨引擎覆盖", "weight": 10},
+    {"id": "D7", "name": "轮次稳定性", "weight": 5}
+  ],
+  "grade_bands": [
+    {"min": 85, "grade": "A"},
+    {"min": 70, "grade": "B"},
+    {"min": 55, "grade": "C"},
+    {"min": 40, "grade": "D"},
+    {"min": 0, "grade": "E"}
+  ],
+  "confidence": {
+    "min_sample": 30,
+    "min_coverage": 0.6,
+    "medium_sample": 90,
+    "medium_coverage": 0.8,
+    "medium_high_sample": 150,
+    "low_engine_sample": 6
+  },
+  "noise_band": {
+    "z": 1.96,
+    "min_variance": 0.01
+  },
+  "coverage_gate": {
+    "hard_min": 0.6,
+    "warn_min": 0.9
+  },
+  "notes": "可见度指数为内部诊断指数：同一客户跨期自比才有意义，不是任何 AI 平台的排名，不预测流量或营收。权重合计须为 100；不可用维度按可用权重归一化。本文件是评分口径的唯一数据源，报告与 metrics.json 记录 rubric_version 与 sha256 指纹，口径变化后旧报告会被质检出为过期。"
+}
