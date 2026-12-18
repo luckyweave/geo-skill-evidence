@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-        py: ['3.8', '3.13']
+        py: ['3.9', '3.13']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -51,7 +51,7 @@ jobs:
           cd "$RUNNER_TEMP"
           python "$GITHUB_WORKSPACE/skill/scripts/geo_audit.py" demo --dir "$RUNNER_TEMP/geo-posix" >/dev/null
           python "$GITHUB_WORKSPACE/skill/scripts/geo_audit.py" pack --dir "$RUNNER_TEMP/geo-posix" --output "$RUNNER_TEMP/geo-posix/交付" >/dev/null
-          test -f "$RUNNER_TEMP/geo-posix/交付/manifest.json" && echo "POSIX+UTF8 path: OK"
+          test -f "$RUNNER_TEMP/geo-posix/交付/manifest-sha256.txt" && echo "POSIX+UTF8 path: OK"
 
       - name: 7. ASCII locale (POSIX C locale simulation)
         shell: bash
