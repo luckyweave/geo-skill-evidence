@@ -18,6 +18,8 @@ REQUIRED_FILES = [
     "SKILL.md",
     "data/rubric.json",
     "scripts/geo_audit.py",
+    "scripts/geo_core.py",
+    "scripts/geo_report.py",
     "scripts/evidence_chain.py",
     "scripts/deliver_pack.py",
     "scripts/site_audit.py",

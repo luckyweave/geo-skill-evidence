@@ -9,8 +9,8 @@
 | SK-01 | 结构与命名 | 通过校验器（workbuddy + marketplace），0 error / 0 warning | validate_skill.py |
 | SK-02 | 环境检查 | check_environment.py 返回 status=ready 且 exit 0 | 解压后从其他目录以绝对路径执行 |
 | SK-03 | 脚本自测 | geo_audit.py selftest、site_audit.py --selftest 均 exit 0；site_audit 自测须覆盖核心 12 + 扩展 16 + 联网抓取 27 项、GB18030 解码、SSRF 重定向防护 | 安装解压后执行 |
-| SK-04 | 回归用例 | geo_audit.py fixtures 23/23 通过（7 正向 + 16 负向逐条命中错误码） | 同上；临时目录物化，不改技能目录 |
-| SK-05 | 演示全流程 | demo 生成 150 条样例，verify ok、QA 16/16、交付包可导出 | geo_audit.py demo --dir <空目录> |
+| SK-04 | 回归用例 | geo_audit.py fixtures 73/73 通过（23 正向 + 50 负向逐条命中错误码，含 trend 四类可比性硬校验与 v1.6.0 工作台导入 6 例）；前端另跑 node --test tests/workbench_core.test.mjs（15 条） | 同上；临时目录物化，不改技能目录 |
+| SK-05 | 演示全流程 | demo 生成 150 条样例，verify ok、QA 全部通过、交付包可导出 | geo_audit.py demo --dir <空目录> |
 | SK-06 | 幂等与可复现 | 同输入重跑 report / pack，报告、证据链、verify_result、zip 与 manifest 逐字节一致 | selftest 与 fixtures 覆盖；可手工比对哈希 |
 | SK-07 | 口径可追溯 | metrics.meta 与报告含 rubric_version + rubric_sha256；改 data/rubric.json 后旧 metrics 被 check 拦下 | fixtures `bad-16-rubric-stale` |
 | SK-08 | 证据链可复核 | 改 answers 文本/附件/digest/结构分别触发 E-CHAIN-MISMATCH / missing / E-CHAIN-DIGEST / E-CHAIN-STRUCTURE | selftest 与 fixtures bad-08..10 |
@@ -28,7 +28,7 @@ python "<技能目录>/scripts/geo_audit.py" verify --dir "<客户目录>"
 python "<技能目录>/scripts/geo_audit.py" check --dir "<客户目录>"
 ```
 
-自动门禁（qa_result.json 必须 ok=true，共 16 项）：
+自动门禁（qa_result.json 必须 ok=true，共 17 项）：
 
 1. FILES_PRESENT：report.html、report.md、report.print.html（v1.2.0 起，A4 打印版，含 `@page`）、metrics.json、validation_report.json、action_plan.csv、evidence_answers.csv、question_matrix.csv、evidence_chain.json、verify_result.json 等齐全。
 2. REPORT_SIZE：报告篇幅达标。
@@ -39,17 +39,18 @@ python "<技能目录>/scripts/geo_audit.py" check --dir "<客户目录>"
 7. ACTION_IN_REPORT：全部行动（含 action_code）出现在报告中。
 8. METRICS_CONSISTENT：提及率、覆盖率算术与指数重算一致，报告包含指数数值。
 9. DEMO_LABELED / NOT_MISLABELED_AS_REAL：演示数据有「演示合成数据」标注；非演示数据未被误标为演示。
-10. EVIDENCE_CHAIN_VERIFIED：verify_result.ok=true、digest.ok=true、摘要与当前 evidence_chain.json 一致、chain_digest 复算一致、条目数 = 有效样本数、报告载明证据链指纹。
-11. RUBRIC_FRESH：metrics.meta 的 rubric_version / rubric_sha256 与当前 data/rubric.json 一致，报告载明口径版本。
-12. ADVISOR_GROUNDED（有 advisor_notes.md 时）：无承诺用语；其中百分比 / 指数可在 metrics.json 复算（95% 置信水平与 CI 边界允许）。
-13. ADVISOR_BINDING（有 advisor_notes.md 时）：至少引用 1 个本期 action_plan.csv 的 action_code，且不得出现不在本期清单的编号。
-14. PRINT_LAYOUT：report.print.html 含 `@page`、`size:A4` 与 `break-inside` 打印规则（v1.3.0 起）。
-15. PRINT_SECTIONS：打印版含「平台端差异」与「逐问题竞品对位」两个新增章节（v1.3.0 起）。
-16. RADAR_CHART：HTML 与打印版内联七维雷达图 SVG（零外链），图例权重与维度同名（v1.3.0 起）。
+10. INPUT_FRESH（v1.5.3 起）：metrics.meta.answers_sha256 与当前 answers.csv 的 sha256 一致；若 analyze 之后改动过回答，现有 metrics/报告/证据链均为旧结果，必须重新 run 才能交付。
+11. EVIDENCE_CHAIN_VERIFIED：verify_result.ok=true、digest.ok=true、摘要与当前 evidence_chain.json 一致、chain_digest 复算一致、条目数 = 有效样本数、报告载明证据链指纹。
+12. RUBRIC_FRESH：metrics.meta 的 rubric_version / rubric_sha256 与当前 data/rubric.json 一致，报告载明口径版本。
+13. ADVISOR_GROUNDED（有 advisor_notes.md 时）：无承诺用语；其中百分比 / 指数可在 metrics.json 复算（95% 置信水平与 CI 边界允许）。
+14. ADVISOR_BINDING（有 advisor_notes.md 时）：至少引用 1 个本期 action_plan.csv 的 action_code，且不得出现不在本期清单的编号。
+15. PRINT_LAYOUT：report.print.html 含 `@page`、`size:A4` 与 `break-inside` 打印规则（v1.3.0 起）。
+16. PRINT_SECTIONS：打印版含「平台端差异」与「逐问题竞品对位」两个新增章节（v1.3.0 起）。
+17. RADAR_CHART：HTML 与打印版内联七维雷达图 SVG（零外链），图例权重与维度同名（v1.3.0 起）。
 
 人工复核（逐项打勾后才可发送客户）：
 
-- [ ] **样本门槛**：L1 明示「探索版/低置信」；L2 置信度为中或中高；覆盖率 ≥ 90%（60%–90% 必须在报告中说明缺口且不得对外称正式结论；< 60% validate 已拒绝）。
+- [ ] **样本门槛**：L1 明示「探索版/低覆盖档位」；L2 样本覆盖档位为中或中高（非统计置信水平）；覆盖率 ≥ 90%（60%–90% 必须在报告中说明缺口且不得对外称正式结论；< 60% validate 已拒绝）。正式 L2/复测每条回答绑定截图、关键摘要当日外发客户留存。
 - [ ] **数据一致性**：抽查 3 条 evidence_answers.csv，原始回答、提及上下文、引用域名与报告一致；无重复 answer_id、无缺轮次平台。
 - [ ] **证据链现场核对**：确认 answers.csv、artifacts/ 在 analyze 之后未被手工改动；verify_result.ok=true；报告“证据链与可复核性”章节有 chain_digest 与复核结论；向客户说明证据链只证明文件一致、不证明平台回答真实。
 - [ ] **别名误判**：抽查提及样本的 mention_context，确认品牌/竞品同名词没有明显误召回；误召回需修正别名后重新 analyze（证据链随之重建）。

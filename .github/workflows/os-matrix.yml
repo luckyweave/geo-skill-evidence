@@ -41,7 +41,7 @@ jobs:
       - name: 3. site_audit selftest (27 crawl checks)
         run: python skill/scripts/site_audit.py --selftest
 
-      - name: 4. Fixtures (60 cases)
+      - name: 4. Fixtures (73 cases)
         run: python skill/scripts/geo_audit.py fixtures
 
       - name: 5. Full QA regression

@@ -34,7 +34,7 @@
 
 - Intake 与问题集设计（品类推荐、竞品对比、品牌核实、替代方案、场景选型、价格决策、信任风险、上手落地等）。
 - 操作者在公开 AI 平台按计划采样（人工提问 + 原文记录 + 引用 URL 记录），可选截图留痕。
-- 数据校验、七维指标与可见度指数（带 95% 置信区间与置信度分级）。
+- 数据校验、七维指标与可见度指数（附 95% Wilson 区间作为波动量级参考，并标注样本覆盖档位；区间为独立近似，不外推）。
 - 失分问题、竞品占位、引用信源结构、口碑基调（可选、模型标注）分析。
 - 可选站点 AI 就绪度体检（robots/索引/结构化/内容结构等 12 项确定性检查）。
 - 优化行动清单（P0/P1/P2、负责角色、投入、复测信号）与 30/60/90 天节奏。
@@ -59,9 +59,9 @@
 | 4 采样计划 | 客户档案 | 运行 plan 生成问题集与工作表；与客户确认问题集（1 次修改内） | questions.csv、plan.json、采样工作表 | 接单方 | 15 min | 客户确认问题集 |
 | 5 采样 | 采样工作表 | 逐平台、逐题、逐轮提问并记录原文与引用；建议截图 | answers.csv（+截图） | 采样员 | L1 0.8h / L2 2.5–3h / L3 3h | 覆盖率 ≥ 90% |
 | 6 校验 | answers.csv | 运行 validate；修复缺失、重复、格式错误 | validation_report.json | 接单方 | 5 min | 0 error；覆盖率 ≥ 90% |
-| 7 分析与封存 | 校验通过的数据 | 可选运行 site_audit.py；运行 analyze；标注口碑基调（可选）；运行 verify 独立复核证据链 | metrics.json、evidence_answers.csv、question_matrix.csv、action_plan.csv、evidence_chain.json、verify_result.json | 接单方 | 20–30 min | 样本置信度达标；verify ok=true |
+| 7 分析与封存 | 校验通过的数据 | 可选运行 site_audit.py；运行 analyze；标注口碑基调（可选）；运行 verify 独立复核证据链 | metrics.json、evidence_answers.csv、question_matrix.csv、action_plan.csv、evidence_chain.json、verify_result.json | 接单方 | 20–30 min | 样本覆盖档位达标；正式 L2 每条回答绑定截图、关键摘要当日外发客户；verify ok=true |
 | 8 顾问解读 | 指标与行动清单 | 按模板写 advisor_notes.md，只引用报告内数字并绑定 action_code | 顾问解读 | 顾问 | 20–30 min | 无报告外数字、无绝对化承诺 |
-| 9 报告与质检 | 全部上游产物 | 运行 report 与 check（16 项门禁）；逐项过 QA 清单 | report.html、report.md、qa_result.json | 接单方 | 15 min | QA 全过（16/16） |
+| 9 报告与质检 | 全部上游产物 | 运行 report 与 check（17 项门禁）；逐项过 QA 清单 | report.html、report.md、qa_result.json | 接单方 | 15 min | QA 全过（17/17） |
 | 10 交付包与解读 | 报告与质检产物 | 运行 pack 导出交付包（一页摘要、确认单、manifest、zip）；L2/L3 开 45/30 分钟解读会；确认动作归属 | 交付目录 + 客户签收、会议纪要 | 接单方 | 45 min | verify 与 check 均通过后导出；客户确认收到并理解免责声明 |
 | 11 复测 | 同一问题集 | 30 天（或月度）同题集复测，比较基线；按噪声带判定 | 复测报告、前后对比 | 接单方 | 按套餐 | 同题集、同平台、同轮次 |
 | 12 续费/转介绍 | 复测结果 | 提出下一周期动作与监测订阅；邀请匿名案例授权 | 续费或案例卡 | 接单方 | 10 min | 书面授权后使用案例 |
@@ -83,7 +83,7 @@
 | evidence_chain.json | 逐条回答与 artifacts/ 附件的 sha256、chain_digest 与 digest_rule | 证据链封存，可独立复算 |
 | verify_result.json | 独立复核结果（逐条哈希比对与摘要复算） | 证明交付文件未被事后改动 |
 | validation_report.json | 校验结果与覆盖率 | 证明样本完整 |
-| qa_result.json | 交付前 16 项质量门禁结果 | 质量凭证 |
+| qa_result.json | 交付前 17 项质量门禁结果 | 质量凭证 |
 | 交付/（pack 导出） | 01-管理层一页摘要.html、02-报告.html、03-行动清单.csv、04-证据链.json、05-交付确认单.md、manifest-sha256.txt、交付 zip | 客户可直接签收的交付包 |
 | advisor_notes.md（可选） | 顾问解读原文 | 解读会底稿 |
 | site_audit.json（可选） | 站点就绪度体检原始结果 | 技术排查 |

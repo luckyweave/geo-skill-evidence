@@ -1,6 +1,6 @@
 # geo-brand-visibility-audit
 
-把「品牌在 AI 回答里有没有被看见」做成可采证、可复算、可复测、可复核的审计交付物。
+把「品牌在 AI 回答里有没有被看见」做成可复核、可复算、可复测的审计交付物（复核记录与计算过程，不是平台存证）。
 
 零第三方依赖，Python 3.8+ 标准库离线可跑（唯一联网脚本 `site_audit.py` 仅访问用户明确指定的公开官网）。
 
@@ -10,12 +10,13 @@
 
 | 命令 | 用途 |
 |---|---|
-| `plan` | 由客户档案生成问题集与采样计划 |
+| `plan` | 由客户档案生成问题集、采样工作表（静态）与采样工作台（交互，v1.6.0） |
+| `export-workbench` | 工作台状态 JSON → 标准十列 answers.csv（带校验报告，失败保留原 CSV，v1.6.0） |
 | `validate` | 校验 answers.csv / questions.csv 完整性与覆盖率 |
 | `analyze` | 确定性评分、证据链封存、行动清单 |
 | `verify` | 独立重算逐条 sha256 与 chain_digest |
 | `report` | 生成 report.md / report.html / report.print.html（A4） |
-| `check` | 16 项交付门禁，全部 PASS 才可交付 |
+| `check` | 17 项交付门禁，全部 PASS 才可交付 |
 | `pack` | 导出客户交付包（含 manifest 与 zip） |
 | `trend` | 多期趋势对比，按噪声带判定有效变化（v1.3.0） |
 | `content` | 离线内容 AI 可读性诊断，52 条规则 → content_report.json/md（v1.4.0） |
@@ -23,7 +24,9 @@
 | `compare` | 逐问题竞品对位导出 → competitor_matrix.csv（v1.4.0） |
 | `qa` | 一键全量回归：selftest + fixtures + demo + 门禁（v1.3.0） |
 | `demo` | 150 条合成样本全流程演示 |
-| `selftest` / `fixtures` / `version` | 离线自测 / 60 条回归 / 版本 |
+| `selftest` / `fixtures` / `version` | 离线自测 / 73 条回归 / 版本 |
+
+工作台前端逻辑测试：`node --test tests/workbench_core.test.mjs`（Node 内置测试，无 npm 依赖）。用法见 [workbench-guide.md](references/workbench-guide.md)。
 
 `site_audit.py` 独立命令：
 
@@ -62,7 +65,7 @@ python scripts/geo_audit.py compare --dir "<客户目录>"
 - `content_report.json` / `content_report.md`：52 条内容规则诊断（v1.4.0）
 - `baseline.json`：可追溯基线快照（v1.4.0）
 - `competitor_matrix.csv`：逐问题竞品对位（v1.4.0）
-- `qa_result.json`：16 项门禁结果
+- `qa_result.json`：17 项门禁结果
 
 ## 边界
 

@@ -5,7 +5,7 @@
     {
       "id": "good-01-demo-e2e",
       "kind": "good",
-      "desc": "150 条合成样本 run 全链路：index 47.0/D/中高、证据链已复核、QA 13/13",
+      "desc": "150 条合成样本 run 全链路：index 47.0/D/中高、证据链已复核、QA 17/17",
       "ops": [
         {
           "op": "demo_inputs"
@@ -1509,7 +1509,7 @@
     {
       "id": "good-13-trend-noise-band",
       "kind": "good",
-      "desc": "v1.3.0 多期趋势：同客户两期对比，超噪声带判改善、噪声内判波动",
+      "desc": "v1.5.2 多期趋势：同客户两期对比，按各指标自身噪声带判方向，无样本量指标只陈述变化",
       "ops": [
         {
           "op": "demo_inputs"
@@ -1545,7 +1545,13 @@
       "asserts": [
         {
           "file": "trend_out/trend.json",
-          "path": "noise_band_pp",
+          "path": "schema",
+          "op": "eq",
+          "value": "geo-trend/2"
+        },
+        {
+          "file": "trend_out/trend.json",
+          "path": "core_changes[0].noise_band_pp",
           "op": "gte",
           "value": 0
         },
@@ -1553,12 +1559,18 @@
           "file": "trend_out/trend.json",
           "path": "core_changes[0].verdict",
           "op": "eq",
-          "value": "improved"
+          "value": "up"
+        },
+        {
+          "file": "trend_out/trend.json",
+          "path": "core_changes[3].verdict",
+          "op": "eq",
+          "value": "scalar_change"
         },
         {
           "file": "trend_out/trend.md",
           "op": "contains",
-          "value": "噪声带"
+          "value": "不判显著"
         }
       ]
     },
@@ -1596,6 +1608,86 @@
           "expect_exit": 1,
           "expect_error": "E-TREND-CLIENT"
         }
+      ]
+    },
+    {
+      "id": "bad-40-trend-query-mismatch",
+      "kind": "bad",
+      "desc": "v1.5.2 趋势：两期问题集不一致 → 退出 1 E-TREND-QUERIES",
+      "ops": [
+        {"op": "demo_inputs"},
+        {"op": "cmd", "cmd": "run", "expect_exit": 0},
+        {"op": "copy", "src": "metrics.json", "dst": "base_metrics.json"},
+        {"op": "json_patch", "file": "metrics.json", "path": ["questions"], "value": [{"query_id": "Q-OTHER"}]},
+        {"op": "trend", "before": "base_metrics.json", "after": "metrics.json", "dir": "trend_out", "expect_exit": 1, "expect_error": "E-TREND-QUERIES"}
+      ]
+    },
+    {
+      "id": "bad-45-capture-none-with-url",
+      "kind": "bad",
+      "desc": "v1.5.3 来源状态：none 携带 cited_urls → validate 退出 1 E-CAPTURE-CONFLICT",
+      "ops": [
+        {"op": "demo_inputs"},
+        {"op": "text_replace", "file": "answers.csv", "old": ",captured,", "new": ",none,"},
+        {"op": "cmd", "cmd": "validate", "expect_exit": 1, "expect_error": "E-CAPTURE-CONFLICT"}
+      ]
+    },
+    {
+      "id": "bad-46-naive-time-rejected",
+      "kind": "bad",
+      "desc": "v1.5.3 时区：sampled_at 无时区偏移 → validate 退出 1 E-TIME",
+      "ops": [
+        {"op": "demo_inputs"},
+        {"op": "text_replace", "file": "answers.csv", "old": "2026-12-10T09:30+08:00", "new": "2026-12-10T09:30:00"},
+        {"op": "cmd", "cmd": "validate", "expect_exit": 1, "expect_error": "E-TIME"}
+      ]
+    },
+    {
+      "id": "bad-44-trend-question-text-changed",
+      "kind": "bad",
+      "desc": "v1.5.3 趋势：同编号换题目正文 → 退出 1 E-TREND-QUESTION-SET",
+      "ops": [
+        {"op": "demo_inputs"},
+        {"op": "cmd", "cmd": "run", "expect_exit": 0},
+        {"op": "copy", "src": "metrics.json", "dst": "base_metrics.json"},
+        {"op": "text_replace", "file": "metrics.json", "old": "有哪些好用的小微企业记账报税软件？适合10人以下小微企业的", "new": "【完全不同的新题目】贵公司产品在企业服务领域有哪些替代方案可供选择"},
+        {"op": "trend", "before": "base_metrics.json", "after": "metrics.json", "dir": "trend_out", "expect_exit": 1, "expect_error": "E-TREND-QUESTION-SET"}
+      ]
+    },
+    {
+      "id": "bad-41-trend-engine-mismatch",
+      "kind": "bad",
+      "desc": "v1.5.2 趋势：两期平台不一致 → 退出 1 E-TREND-ENGINES",
+      "ops": [
+        {"op": "demo_inputs"},
+        {"op": "cmd", "cmd": "run", "expect_exit": 0},
+        {"op": "copy", "src": "metrics.json", "dst": "base_metrics.json"},
+        {"op": "json_patch", "file": "metrics.json", "path": ["sample", "engines"], "value": ["豆包"]},
+        {"op": "trend", "before": "base_metrics.json", "after": "metrics.json", "dir": "trend_out", "expect_exit": 1, "expect_error": "E-TREND-ENGINES"}
+      ]
+    },
+    {
+      "id": "bad-42-trend-rounds-mismatch",
+      "kind": "bad",
+      "desc": "v1.5.2 趋势：两期轮次不一致 → 退出 1 E-TREND-ROUNDS",
+      "ops": [
+        {"op": "demo_inputs"},
+        {"op": "cmd", "cmd": "run", "expect_exit": 0},
+        {"op": "copy", "src": "metrics.json", "dst": "base_metrics.json"},
+        {"op": "json_patch", "file": "metrics.json", "path": ["sample", "rounds"], "value": 2},
+        {"op": "trend", "before": "base_metrics.json", "after": "metrics.json", "dir": "trend_out", "expect_exit": 1, "expect_error": "E-TREND-ROUNDS"}
+      ]
+    },
+    {
+      "id": "bad-43-trend-rubric-mismatch",
+      "kind": "bad",
+      "desc": "v1.5.2 趋势：两期评分口径不一致 → 退出 1 E-TREND-RUBRIC",
+      "ops": [
+        {"op": "demo_inputs"},
+        {"op": "cmd", "cmd": "run", "expect_exit": 0},
+        {"op": "copy", "src": "metrics.json", "dst": "base_metrics.json"},
+        {"op": "json_patch", "file": "metrics.json", "path": ["meta", "rubric_version"], "value": "9.9.9"},
+        {"op": "trend", "before": "base_metrics.json", "after": "metrics.json", "dir": "trend_out", "expect_exit": 1, "expect_error": "E-TREND-RUBRIC"}
       ]
     },
     {
@@ -1909,6 +2001,71 @@
           "op": "contains",
           "value": "tie"
         }
+      ]
+    },
+    {
+      "id": "good-24-workbench-export-basic",
+      "kind": "good",
+      "desc": "v1.6.0 工作台状态导入：8 条已确认回答导出标准十列 answers.csv + import_report",
+      "ops": [
+        {"op": "demo_inputs"},
+        {"op": "workbench_state", "confirm": 8},
+        {"op": "cmd", "cmd": "export-workbench", "expect_exit": 0}
+      ],
+      "asserts": [
+        {"file": "import_report.json", "path": "ok", "op": "eq", "value": true},
+        {"file": "import_report.json", "path": "counts.imported", "op": "eq", "value": 8},
+        {"file": "answers.csv", "op": "contains", "value": "A-Q01-E01-R1"}
+      ]
+    },
+    {
+      "id": "bad-45-workbench-none-with-url",
+      "kind": "bad",
+      "desc": "工作台状态 none 来源却带已确认 URL → 导入拒绝 E-WB-CAPTURE-CONFLICT",
+      "ops": [
+        {"op": "demo_inputs"},
+        {"op": "workbench_state", "confirm": 8, "mutate": "none_with_url"},
+        {"op": "cmd", "cmd": "export-workbench", "expect_exit": 1, "expect_error": "E-WB-CAPTURE-CONFLICT"}
+      ]
+    },
+    {
+      "id": "bad-46-workbench-naive-time",
+      "kind": "bad",
+      "desc": "工作台状态无时区采样时间 → 导入拒绝 E-WB-TIME",
+      "ops": [
+        {"op": "demo_inputs"},
+        {"op": "workbench_state", "confirm": 8, "mutate": "bad_time"},
+        {"op": "cmd", "cmd": "export-workbench", "expect_exit": 1, "expect_error": "E-WB-TIME"}
+      ]
+    },
+    {
+      "id": "bad-47-workbench-wrong-binding",
+      "kind": "bad",
+      "desc": "工作台状态客户绑定与目录不一致 → 导入拒绝 E-WB-BINDING",
+      "ops": [
+        {"op": "demo_inputs"},
+        {"op": "workbench_state", "confirm": 8, "mutate": "wrong_binding"},
+        {"op": "cmd", "cmd": "export-workbench", "expect_exit": 1, "expect_error": "E-WB-SNAPSHOT-FP"}
+      ]
+    },
+    {
+      "id": "bad-48-workbench-bad-schema",
+      "kind": "bad",
+      "desc": "工作台状态 schema 版本错误 → 导入拒绝 E-WB-SCHEMA",
+      "ops": [
+        {"op": "demo_inputs"},
+        {"op": "workbench_state", "confirm": 8, "mutate": "bad_schema"},
+        {"op": "cmd", "cmd": "export-workbench", "expect_exit": 1, "expect_error": "E-WB-SCHEMA"}
+      ]
+    },
+    {
+      "id": "bad-49-workbench-zero-answers",
+      "kind": "bad",
+      "desc": "工作台零条已确认回答 → 导入拒绝 E-WB-ZERO，不覆盖原 answers.csv",
+      "ops": [
+        {"op": "demo_inputs"},
+        {"op": "workbench_state", "confirm": 8, "mutate": "zero"},
+        {"op": "cmd", "cmd": "export-workbench", "expect_exit": 1, "expect_error": "E-WB-ZERO"}
       ]
     }
   ]

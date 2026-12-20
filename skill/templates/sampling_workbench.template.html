@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GEO 采样工作台 · {{BRAND}}</title>
+<style>
+  :root{--bg:#f6f8fb;--card:#fff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--blue:#1d4ed8;--bluebg:#eff6ff;--amber:#b45309;--amberbg:#fef3c7;--green:#047857;--greenbg:#d1fae5;--red:#b91c1c;--redbg:#fee2e2}
+  *{box-sizing:border-box}
+  body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;margin:0;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6}
+  header{background:#0f172a;color:#fff;padding:14px 20px;position:sticky;top:0;z-index:10}
+  header h1{font-size:17px;margin:0 0 4px}
+  header .meta{color:#cbd5e1;font-size:12px;flex-wrap:wrap;display:flex;gap:14px}
+  .wrap{max-width:980px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+  .warn{background:var(--amberbg);border:1px solid #f59e0b;color:var(--amber);padding:10px 12px;border-radius:8px;margin-bottom:14px;font-size:13px}
+  .errbox{background:var(--redbg);border:1px solid #fca5a5;color:var(--red);padding:10px 12px;border-radius:8px;margin-bottom:14px;font-size:13px;white-space:pre-wrap}
+  .okbox{background:var(--greenbg);border:1px solid #6ee7b7;color:var(--green);padding:10px 12px;border-radius:8px;margin-bottom:14px;font-size:13px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  button,select,input,textarea{font-family:inherit;font-size:13px}
+  button{background:var(--blue);color:#fff;border:0;border-radius:7px;padding:8px 14px;cursor:pointer}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  button.warnb{background:var(--amber)}
+  button.danger{background:var(--red)}
+  textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical;line-height:1.7}
+  input[type=text]{border:1px solid var(--line);border-radius:7px;padding:7px 10px;width:100%}
+  label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+  .pill{display:inline-block;background:var(--bluebg);color:var(--blue);border-radius:99px;padding:2px 9px;font-size:11px;margin-right:5px}
+  .stat{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .stat div{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:96px}
+  .stat b{display:block;font-size:18px}
+  .stat span{font-size:11px;color:var(--muted)}
+  ul.tasks{list-style:none;padding:0;margin:0;max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+  ul.tasks li{padding:8px 10px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;cursor:pointer;flex-wrap:wrap}
+  ul.tasks li:last-child{border-bottom:0}
+  ul.tasks li:hover{background:#f8fafc}
+  ul.tasks li.active{background:var(--bluebg)}
+  .badge{font-size:10px;border-radius:5px;padding:1px 6px;white-space:nowrap}
+  .st-not_started{background:#f1f5f9;color:#475569}
+  .st-draft{background:var(--amberbg);color:var(--amber)}
+  .st-answer_confirmed{background:var(--greenbg);color:var(--green)}
+  .st-retry_needed{background:var(--redbg);color:var(--red)}
+  .qtext{font-weight:600;word-break:break-word}
+  .cand{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+  .cand:last-child{border-bottom:0}
+  .cand .url{flex:1;min-width:220px;word-break:break-all;font-size:12px}
+  .cand select{width:auto}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px}
+  .sep{height:1px;background:var(--line);margin:14px 0}
+  footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
+  @media(max-width:640px){.wrap{padding:10px}header{padding:10px 12px}button{padding:7px 10px}.stat div{min-width:76px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>GEO 采样工作台 · {{BRAND}}</h1>
+  <div class="meta">
+    <span>客户 {{CLIENT_ID}}</span><span>批次 {{BATCH}}</span>
+    <span>计划 {{PLANNED}} 条</span><span>题集指纹 {{SNAP_FP}}</span>
+    <span id="saveState">状态：未读取</span>
+  </div>
+</header>
+<div class="wrap">
+  <div id="banner" class="warn" style="display:none"></div>
+  <div id="errbox" class="errbox" style="display:none"></div>
+  <div id="okbox" class="okbox" style="display:none"></div>
+
+  <div class="card">
+    <h2 style="font-size:15px;margin:0 0 8px">进度与任务</h2>
+    <div class="stat" id="stats"></div>
+    <ul class="tasks" id="taskList"></ul>
+    <div class="hint">点击任务切换。状态：<span class="badge st-not_started">未开始</span> <span class="badge st-draft">草稿</span> <span class="badge st-answer_confirmed">已确认</span> <span class="badge st-retry_needed">待重试</span></div>
+  </div>
+
+  <div class="card" id="editor" style="display:none">
+    <h2 style="font-size:15px;margin:0 0 6px">当前任务 <span id="taskId" class="pill"></span></h2>
+    <div class="row" style="margin-bottom:8px">
+      <span id="qmeta" class="muted"></span>
+      <button class="ghost" id="copyQ">复制问题</button>
+    </div>
+    <div id="qtext" class="qtext" style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:10px;word-break:break-word"></div>
+
+    <label>① 回答原文（从平台界面整段复制，不摘要、不改写；按纯文本显示，不解释 HTML）</label>
+    <textarea id="answerText" placeholder="粘贴平台回答原文…"></textarea>
+    <div class="hint" id="answerLen"></div>
+
+    <div class="row" style="margin-top:12px">
+      <button class="ghost" id="extractCand">从正文抽取候选链接</button>
+      <button class="ghost" id="addCand">手工补录来源 URL</button>
+      <button class="warnb" id="markRetry">标记异常 / 待重试</button>
+    </div>
+
+    <label>② 引用候选（正文中出现的链接只是候选，需你逐条确认为“平台展示的引用来源”）</label>
+    <div id="candidates"></div>
+
+    <label>③ 回答级来源状态（必须显式确认，默认未确认）</label>
+    <select id="sourceCapture">
+      <option value="unconfirmed">— 未确认（不可导出）—</option>
+      <option value="captured">captured：已确认平台展示来源且已记录 URL</option>
+      <option value="none">none：已查看平台，确认没有展示来源</option>
+      <option value="missing">missing：未检查/记录不全/只有截图无 URL</option>
+    </select>
+
+    <div class="row" style="margin-top:10px">
+      <label style="margin:0">④ 采样时间 sampled_at（须带时区）</label>
+      <input type="text" id="sampledAt" placeholder="2026-12-19T10:30:00+08:00" style="width:260px">
+      <button class="ghost" id="fillNow">填入当前时间</button>
+      <label style="display:flex;align-items:center;gap:6px;margin:0"><input type="checkbox" id="timeConfirmed"> 已核对为实际采样时间</label>
+    </div>
+    <div class="hint">recorded_at / imported_at 由工作台与导入端自动写入状态文件，不进正式 CSV。</div>
+
+    <div class="row" style="margin-top:10px">
+      <label style="margin:0">截图文件名 screenshot_note</label>
+      <input type="text" id="screenshotNote" placeholder="如 artifacts/Q01_豆包_r1.png（仅文件名不证明截图已保存）" style="flex:1">
+    </div>
+    <div class="row" style="margin-top:8px">
+      <label style="margin:0">备注 operator_note</label>
+      <input type="text" id="operatorNote" placeholder="选填" style="flex:1">
+    </div>
+
+    <div class="sep"></div>
+    <div class="row">
+      <button id="saveDraft">存草稿</button>
+      <button id="confirmAnswer">确认回答并下一条</button>
+      <button class="ghost" id="clearTask">清空本条</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:15px;margin:0 0 8px">保存 / 恢复 / 导出</h2>
+    <div class="hint" style="margin-bottom:10px">
+      界面只显示三种状态：① 仅当前页面（未保存）② 已写入浏览器缓存（仍建议导出状态文件）③ 状态文件已成功写入磁盘或已下载。
+      下载成功仅表示“状态文件已下载”，不表示原客户目录已更新。浏览器不支持写入时，用“下载状态备份”+“导入状态恢复”。
+    </div>
+    <div class="row">
+      <button id="saveFile">保存到状态文件</button>
+      <button class="ghost" id="downloadState">下载状态备份</button>
+      <button class="ghost" id="importState">导入状态恢复</button>
+      <button class="ghost" id="exportCsv">导出 answers.csv</button>
+      <input type="file" id="stateFileInput" accept="application/json,.json" style="display:none">
+    </div>
+    <div class="hint" id="saveHint">保存由你触发；写入完成并校验成功后才显示“已保存”。</div>
+    <div class="sep"></div>
+    <div class="row">
+      <button class="ghost" id="reloadFromDisk">重新载入磁盘版本</button>
+      <button class="ghost" id="saveAsCopy">另存为副本</button>
+    </div>
+    <div class="hint">首版只支持单活动窗口。若另一窗口保存了较新版本，本页会阻止静默覆盖并提示重新载入或另存副本。</div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:15px;margin:0 0 8px">导出后的命令（在客户目录执行）</h2>
+    <div class="hint">
+      <code>python scripts/geo_audit.py export-workbench --state &lt;state.json&gt; --out &lt;answers.csv&gt; --dir &lt;客户目录&gt;</code><br>
+      再由 Python 端完成校验与完整流程：<code>validate → analyze → verify → report → check</code>。工作台不自行评分。
+    </div>
+  </div>
+
+  <footer>GEO 采样工作台 · 人工采样保留，工作台只降低录入与整理成本 · 不联网、不调用任何 AI 平台</footer>
+</div>
+
+<script id="workbenchCore">{{CORE_JS}}</script>
+<script id="taskSnapshot" type="application/json">{{TASK_SNAPSHOT}}</script>
+<script>
+(function(){
+  'use strict';
+  var C = window.WorkbenchCore;
+  var snap = JSON.parse(document.getElementById('taskSnapshot').textContent);
+  var LS_KEY = 'geo-workbench-' + snap.client_id + '-' + (snap.sampling_batch_id || 'default');
+  var state = null;
+  var currentIndex = 0;
+  var diskState = null;   // 磁盘/上次导入的版本，用于冲突检测
+  var saveMode = 'none';  // none | cache | disk
+
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function showErr(msg){ var b=$('errbox'); b.textContent=msg; b.style.display=msg?'block':'none'; }
+  function showOk(msg){ var b=$('okbox'); b.textContent=msg; b.style.display=msg?'block':'none'; }
+  function setSaveMode(m, label){
+    saveMode=m;
+    $('saveState').textContent = '状态：' + ({none:'仅当前页面（未保存）',cache:'已写入浏览器缓存',disk:'状态文件已保存'}[m]);
+    if(label) $('saveHint').textContent = label;
+  }
+  function banner(){
+    var b=$('banner');
+    if(snap.is_demo){ b.textContent='演示合成数据：仅用于展示格式与流程，不代表任何真实品牌或真实 AI 回答。'; b.style.display='block'; }
+  }
+
+  function stats(){
+    var s={not_started:0,draft:0,answer_confirmed:0,retry_needed:0};
+    (state.tasks||[]).forEach(function(t){ s[t.status]=(s[t.status]||0)+1; });
+    $('stats').innerHTML =
+      '<div><b>'+state.tasks.length+'</b><span>计划任务</span></div>'+
+      '<div><b>'+s.answer_confirmed+'</b><span>已确认回答</span></div>'+
+      '<div><b>'+s.draft+'</b><span>草稿</span></div>'+
+      '<div><b>'+s.retry_needed+'</b><span>待重试</span></div>'+
+      '<div><b>'+s.not_started+'</b><span>未开始</span></div>';
+  }
+
+  function renderList(){
+    var ul=$('taskList'); ul.innerHTML='';
+    state.tasks.forEach(function(t,i){
+      var li=document.createElement('li');
+      if(i===currentIndex) li.className='active';
+      li.innerHTML='<span class="badge st-'+t.status+'">'+({not_started:'未开始',draft:'草稿',answer_confirmed:'已确认',retry_needed:'待重试'}[t.status]||t.status)+'</span>'+
+        '<b>'+esc(t.query_id)+'</b><span class="muted">'+esc(t.engine)+' · R'+t.round+'</span>'+
+        '<span class="muted">'+esc(t.task_id)+'</span>';
+      li.addEventListener('click',function(){ commitCurrent(); currentIndex=i; renderAll(); });
+      ul.appendChild(li);
+    });
+  }
+
+  function renderCands(){
+    var box=$('candidates'); box.innerHTML='';
+    var t=state.tasks[currentIndex];
+    if(!t) return;
+    (t.candidates||[]).forEach(function(c,ci){
+      var div=document.createElement('div'); div.className='cand';
+      div.innerHTML='<span class="url">'+esc(c.url)+'</span>';
+      var sel=document.createElement('select');
+      [['pending','待核实'],['confirmed','确认是平台引用'],['excluded','排除（正文提及非引用）']].forEach(function(p){
+        var o=document.createElement('option'); o.value=p[0]; o.textContent=p[1]; if(c.decision===p[0]) o.selected=true; sel.appendChild(o);
+      });
+      sel.addEventListener('change',function(){
+        // 修改候选后清除来源确认，要求重新确认
+        c.decision=sel.value; t.source_capture='unconfirmed'; $('sourceCapture').value='unconfirmed';
+        markDirty(); renderCands();
+      });
+      div.appendChild(sel);
+      var del=document.createElement('button'); del.className='ghost'; del.textContent='移除';
+      del.addEventListener('click',function(){ t.candidates.splice(ci,1); t.source_capture='unconfirmed'; $('sourceCapture').value='unconfirmed'; markDirty(); renderCands(); });
+      div.appendChild(del);
+      box.appendChild(div);
+    });
+    if(!(t.candidates||[]).length){ box.innerHTML='<div class="hint">尚无候选链接。可从正文抽取或手工补录；正文链接不等于引用来源。</div>'; }
+  }
+
+  function renderEditor(){
+    var t=state.tasks[currentIndex];
+    if(!t){ $('editor').style.display='none'; return; }
+    $('editor').style.display='block';
+    $('taskId').textContent=t.task_id;
+    var q=(snap.questions||[]).find(function(x){return x.query_id===t.query_id;});
+    $('qmeta').textContent=(q?(({branded:'品牌词',comparison:'对比',alternatives:'替代',category_recommendation:'品类推荐',use_case:'场景',pricing:'价格',trust:'信任',implementation:'实施',after_sales:'售后',scenario:'情景'}[q.stage]||q.stage)+' · 权重 '+q.intent_weight+' · '):'')+t.engine+' 第 '+t.round+' 轮';
+    $('qtext').textContent=q?q.query_text:''; // textContent：按文本显示，不解释 HTML
+    $('answerText').value=t.answer_text||'';
+    $('sampledAt').value=t.sampled_at||'';
+    $('timeConfirmed').checked=!!t.sampled_at_confirmed;
+    $('sourceCapture').value=t.source_capture||'unconfirmed';
+    $('screenshotNote').value=t.screenshot_note||'';
+    $('operatorNote').value=t.operator_note||'';
+    $('answerLen').textContent='原文长度 '+String(t.answer_text||'').trim().length+' 字符（<10 不可导出，<30 可能未完整复制）';
+    renderCands();
+  }
+
+  function renderAll(){ stats(); renderList(); renderEditor(); }
+
+  function currentTask(){ return state.tasks[currentIndex]; }
+  function markDirty(){
+    var t=currentTask(); if(!t) return;
+    if(t.status==='not_started') t.status='draft';
+    if(t.status==='answer_confirmed') t.status='draft'; // 改动后回退确认
+    setSaveMode('none');
+  }
+  function commitCurrent(){
+    var t=currentTask(); if(!t) return;
+    t.answer_text=$('answerText').value;
+    t.sampled_at=$('sampledAt').value.trim();
+    t.sampled_at_confirmed=$('timeConfirmed').checked;
+    t.source_capture=$('sourceCapture').value;
+    t.screenshot_note=$('screenshotNote').value.trim();
+    t.operator_note=$('operatorNote').value.trim();
+  }
+
+  function init(){
+    banner();
+    var cached=null;
+    try{ cached=JSON.parse(localStorage.getItem(LS_KEY)||'null'); }catch(e){}
+    var embedded=C.newState(snap);
+    if(cached && C.validateStateShape(cached).length===0 && cached.task_snapshot_fingerprint===embedded.task_snapshot_fingerprint){
+      state=cached; diskState=JSON.parse(JSON.stringify(cached)); setSaveMode('cache');
+      showOk('已从浏览器缓存恢复上次进度（缓存仅辅助，建议导出状态文件落盘）。');
+    }else{
+      state=embedded; setSaveMode('none');
+    }
+    renderAll();
+  }
+
+  // 绑定编辑事件
+  ['answerText','sampledAt','screenshotNote','operatorNote'].forEach(function(id){
+    $(id).addEventListener('input',function(){
+      markDirty();
+      if(id==='answerText'){
+        // 正文变化 -> 清除来源确认并把候选退回待核实，防止旧确认污染新正文
+        var t=currentTask();
+        if(t){ C.resetSourceOnAnswerEdit(t); $('sourceCapture').value='unconfirmed'; renderCands(); }
+        $('answerLen').textContent='原文长度 '+String($('answerText').value).trim().length+' 字符（<10 不可导出，<30 可能未完整复制）';
+      }
+    });
+  });
+  $('timeConfirmed').addEventListener('change',markDirty);
+  $('sourceCapture').addEventListener('change',markDirty);
+  $('copyQ').addEventListener('click',function(){
+    var q=(snap.questions||[]).find(function(x){return x.query_id===currentTask().query_id;});
+    var txt=q?q.query_text:'';
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function(){showOk('问题已复制，请到平台界面提问。');},function(){showErr('复制失败，请手动选中问题文本。');});
+    else showErr('当前环境不支持自动复制，请手动选中问题文本。');
+  });
+  $('extractCand').addEventListener('click',function(){
+    commitCurrent();
+    var t=currentTask();
+    if(!String(t.answer_text||'').trim()){ showErr('请先粘贴回答原文。'); return; }
+    var found=C.extractUrlCandidates(t.answer_text);
+    var have={}; (t.candidates||[]).forEach(function(c){have[c.url]=1;});
+    found.forEach(function(c){ if(!have[c.url]) t.candidates.push(c); });
+    t.source_capture='unconfirmed'; $('sourceCapture').value='unconfirmed';
+    markDirty(); renderCands(); showOk('已抽取 '+found.length+' 个候选链接；请逐条确认或排除。');
+  });
+  $('addCand').addEventListener('click',function(){
+    commitCurrent();
+    var u=prompt('输入平台展示的引用来源 URL（完整 http/https 地址）：');
+    if(u&&u.trim()){ currentTask().candidates.push({url:u.trim(),decision:'pending'}); markDirty(); renderCands(); }
+  });
+  $('markRetry').addEventListener('click',function(){
+    commitCurrent();
+    var t=currentTask(); var reason=prompt('异常原因（写入状态文件，不伪装成回答）：','请求超时/验证码/登录态失效');
+    t.retry_reason=reason||'未填写'; t.status='retry_needed';
+    t.answer_text=''; t.candidates=[]; t.source_capture='unconfirmed';
+    markDirty(); renderAll();
+  });
+  $('clearTask').addEventListener('click',function(){
+    commitCurrent();
+    var t=currentTask();
+    t.answer_text=''; t.candidates=[]; t.source_capture='unconfirmed'; t.sampled_at='';
+    t.sampled_at_confirmed=false; t.screenshot_note=''; t.operator_note=''; t.retry_reason='';
+    t.status='not_started'; markDirty(); renderAll();
+  });
+  $('fillNow').addEventListener('click',function(){ $('sampledAt').value=C.nowISO(); $('timeConfirmed').checked=false; markDirty(); });
+
+  $('saveDraft').addEventListener('click',function(){
+    commitCurrent(); var t=currentTask(); if(t.status==='not_started') t.status='draft';
+    state=C.bumpRevision(state); try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}
+    setSaveMode('cache'); renderAll(); showOk('已存草稿并写入浏览器缓存（revision '+state.revision+'）。建议导出状态文件落盘。');
+  });
+  $('confirmAnswer').addEventListener('click',function(){
+    commitCurrent(); var t=currentTask();
+    // 用 checkTask 校验单条（与 status 无关）；不能用 exportRows——它对 draft 任务会直接跳过
+    var errs=C.checkTask(t);
+    if(errs.length){ showErr('本条尚未满足导出条件，不能确认：\n'+errs.join('\n')); return; }
+    t.status='answer_confirmed'; t.recorded_at=C.nowISO();
+    state=C.bumpRevision(state); try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}
+    setSaveMode('cache');
+    if(currentIndex<state.tasks.length-1) currentIndex++;
+    renderAll(); showOk('回答已确认，已写入浏览器缓存。请继续下一条，并定期导出状态文件。');
+  });
+
+  function persistToDisk(text, filename){
+    var blob=new Blob([text],{type:'application/json;charset=utf-8'});
+    var url=URL.createObjectURL(blob); var a=document.createElement('a');
+    a.href=url; a.download=filename; document.body.appendChild(a); a.click();
+    setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url);},1000);
+  }
+  function doSave(useFileApi){
+    commitCurrent();
+    var check=C.canSave(state,diskState);
+    if(!check.ok){ showErr('检测到另一窗口已保存较新版本（'+check.reason+'），已阻止覆盖。请“重新载入磁盘版本”或“另存为副本”。'); return; }
+    state=C.bumpRevision(state);
+    var text=JSON.stringify(state,null,2);
+    var fn='workbench-state-'+snap.client_id+'-'+snap.sampling_batch_id+'.json';
+    if(useFileApi && window.showSaveFilePicker){
+      window.showSaveFilePicker({suggestedName:fn,types:[{description:'JSON',accept:{'application/json':['.json']}}]}).then(function(handle){
+        return handle.createWritable().then(function(w){return w.write(text).then(function(){return w.close();}).then(function(){return handle;});});
+      }).then(function(handle){
+        diskState=JSON.parse(JSON.stringify(state)); try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}
+        setSaveMode('disk','状态文件已成功写入磁盘（revision '+state.revision+'）；handle 仅在本次会话有效，重新打开请用“导入状态恢复”。');
+        renderAll(); showOk('已保存到状态文件。');
+      }).catch(function(e){ if(e&&e.name==='AbortError') showErr('你取消了保存，当前页面数据仍保留，尚未落盘。'); else showErr('写入失败：'+(e&&e.message||e)+'。可“下载状态备份”保留数据。'); });
+    }else{
+      persistToDisk(text,fn);
+      setSaveMode('none','状态文件已下载，但原客户目录未更新；请用“导入状态恢复”载入该文件后再继续。');
+      showOk('状态文件已下载（仅下载，不等于原目录已更新）。');
+    }
+  }
+  $('saveFile').addEventListener('click',function(){ doSave(true); });
+  $('downloadState').addEventListener('click',function(){ commitCurrent(); persistToDisk(JSON.stringify(state,null,2),'workbench-state-'+snap.client_id+'.json'); showOk('状态备份已下载。'); });
+  $('saveAsCopy').addEventListener('click',function(){
+    commitCurrent(); var copy=JSON.parse(JSON.stringify(state)); copy.revision=0; copy.prev_fingerprint='';
+    copy=C.bumpRevision(copy); persistToDisk(JSON.stringify(copy,null,2),'workbench-state-copy-'+snap.client_id+'.json');
+    showOk('已另存为副本，原状态未改动。');
+  });
+  $('importState').addEventListener('click',function(){ $('stateFileInput').click(); });
+  $('stateFileInput').addEventListener('change',function(e){
+    var f=e.target.files&&e.target.files[0]; if(!f) return;
+    var reader=new FileReader();
+    reader.onload=function(){
+      var loaded;
+      try{ loaded=JSON.parse(reader.result); }catch(err){ showErr('状态文件 JSON 损坏，无法解析：'+err.message+'；当前内容未被覆盖。'); return; }
+      var errs=C.validateStateShape(loaded);
+      if(errs.length){ showErr('状态文件校验失败（'+errs.join(',')+'），当前内容未被覆盖。'); return; }
+      if(loaded.task_snapshot_fingerprint!==C.taskFingerprint(snap)){
+        showErr('状态文件绑定的客户/题集/批次与当前工作台不匹配，已拒绝合并；可只读查看或经确认迁移。当前内容未被覆盖。'); return;
+      }
+      state=loaded; diskState=JSON.parse(JSON.stringify(loaded));
+      try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(err2){}
+      setSaveMode('disk'); currentIndex=0; renderAll(); showOk('状态已恢复（revision '+state.revision+'）。');
+    };
+    reader.readAsText(f,'utf-8'); e.target.value='';
+  });
+  $('reloadFromDisk').addEventListener('click',function(){
+    if(!diskState){ showErr('尚无已保存的磁盘版本可载入。'); return; }
+    state=JSON.parse(JSON.stringify(diskState)); currentIndex=0; renderAll(); showOk('已重新载入磁盘版本，未保存的页面修改已放弃。');
+  });
+  $('exportCsv').addEventListener('click',function(){
+    commitCurrent();
+    var out=C.exportRows(state);
+    if(out.errors.length){ showErr('存在未满足导出条件的记录，请先处理：\n'+out.errors.join('\n')); return; }
+    if(!out.rows.length){ showErr('零条有效回答，不能导出。'); return; }
+    var csv=C.serializeCSV(out.fields,out.rows);
+    var blob=new Blob([csv],{type:'text/csv;charset=utf-8'}); var url=URL.createObjectURL(blob);
+    var a=document.createElement('a'); a.href=url; a.download='answers.csv'; document.body.appendChild(a); a.click();
+    setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url);},1000);
+    showOk('已导出 '+out.rows.length+' 条到 answers.csv（浏览器直出；正式交付请用 Python export-workbench 生成带校验报告的 CSV）。');
+  });
+  window.addEventListener('beforeunload',function(e){ if(saveMode==='none'){ e.preventDefault(); e.returnValue=''; } });
+
+  init();
+})();
+</script>
+</body>
+</html>

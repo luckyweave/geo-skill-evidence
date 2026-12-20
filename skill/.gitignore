@@ -1,0 +1,25 @@
+# Python 缓存
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 打包与临时产物
+dist/
+*.zip
+*.bak
+*.pre-split-bak
+
+# 证据与演练目录（体积大、含中间产物，不随源码跟踪）
+geo-ci-evidence/
+stage3-evidence/
+phase4-evidence/
+phase5-evidence/
+trigger-test-evidence/
+pilot-SIMULATED-NOT-REAL/
+
+# 操作系统与编辑器
+.DS_Store
+__MACOSX/
+.idea/
+.vscode/
+*.swp

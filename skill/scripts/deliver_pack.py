@@ -311,6 +311,14 @@ def run_pack(input_dir, output_dir, zip_name=None):
     meta = m.get("meta") or {}
     if meta.get("rubric_sha256") and (qa.get("tool_version") or m.get("tool_version")) and m.get("tool_version") != qa.get("tool_version"):
         raise PackError("E-PACK-INPUT", "metrics.json 与 qa_result.json 的工具版本不一致：请重新 analyze -> verify -> report -> check")
+    recorded_answers_sha = meta.get("answers_sha256")
+    if recorded_answers_sha:
+        answers_path = src / "answers.csv"
+        if not answers_path.is_file():
+            raise PackError("E-PACK-INPUT", "输入目录缺少 answers.csv，无法确认输入新鲜度")
+        current_answers_sha = sha256_bytes(answers_path.read_bytes())
+        if current_answers_sha != recorded_answers_sha:
+            raise PackError("E-PACK-INPUT", "answers.csv 已在本期 analyze 之后改动，现有产物为旧结果；请重新运行 run 后再交付")
 
     actions = _read_csv_rows(src / F_ACTIONS)
     onepager = build_onepager(m, actions, chain, verify, qa).encode("utf-8")

@@ -46,7 +46,7 @@ python "<技能目录>/scripts/check_environment.py"
 
 `site_audit.py` 是唯一联网脚本，访问用户在命令中明确指定的公开官网及其 robots.txt、sitemap.xml、llms.txt 和站内链接。它只抓取公开页面，不登录、不读取 Cookie、不访问私网或本地地址。官方标准库文档：https://docs.python.org/3/library/urllib.request.html 。用户未提供网址或网络受限时跳过该步，报告标注「站点就绪度未执行」，不影响主审计流程。
 
-其余脚本（`geo_audit.py`、`evidence_chain.py`、`deliver_pack.py`、`check_environment.py`）全程离线。
+其余脚本（`geo_audit.py` 命令入口、`geo_core.py` 核心库、`geo_report.py` 报告渲染、`evidence_chain.py`、`deliver_pack.py`、`check_environment.py`）全程离线。`geo_audit.py` 是唯一 CLI 入口，内部拆为三个模块，调用方式不变。
 
 ## 跨平台路径与 cwd（macOS / Linux / Windows）
 
@@ -60,3 +60,12 @@ python "<技能目录>/scripts/check_environment.py"
 - **中文文件名与 zip**：交付包文件名含中文，zip 内已设置 UTF-8 flag（bit 11），macOS/Linux/Windows 解压均不乱码；终端 locale 为 ASCII 也不影响脚本运行（所有输出文件固定 UTF-8，读取用 utf-8-sig 兼容 BOM）。
 - **只读/受限目录**：不要在技能安装目录内写客户数据；`--dir` 指向客户可写目录。`pack` 需要目标目录写权限，否则退出码 3。
 - **验证跨平台**：macOS/Linux 安装后执行 `python "<技能目录>/scripts/geo_audit.py" qa`、`python "<技能目录>/scripts/site_audit.py" --selftest`、`python "<技能目录>/scripts/check_environment.py"`，三者全过即为就绪。
+
+## 本地采样工作台（v1.6.0）
+
+`plan` 会在客户目录生成 `sampling_workbench.html`（离线单文件，任务快照内嵌，不读取相邻文件），用浏览器打开即可逐条录入。工作台不联网、不调用任何 AI 平台；采样仍在公开界面人工完成。浏览器文件写入能力因浏览器和启动方式而异：不支持时用「下载状态备份 + 导入状态恢复」；保存由用户触发，写入成功才显示「已保存」，下载成功不等于原目录已更新。
+
+- **Node 可选**：前端逻辑测试需 Node 14+（`node --test tests/workbench_core.test.mjs`），仅开发/验收用，交付运行不需要 Node。无 Node 时跳过该项，不影响 Python 主流程。
+- **浏览器兼容（阶段 3 已实测，2026-12-19）**：系统 Chrome 159、系统 Edge 159、Playwright Firefox 132、Playwright WebKit 18.2 四引擎通过同一套 8 条走查（0 JS 错误、CSV 十列差异 0、状态指纹一致）。四引擎实测了逐条录入、中文/逗号/双引号/换行/emoji/前后空格、来源三态、候选逐条确认、保存与缓存恢复、损坏 JSON/错客户/无时区时间拒绝、双窗口冲突。证据见 `../stage3-evidence/logs/browser_walkthrough*.json`。
+- **仍未实测、不宣称支持**：Safari 真浏览器（仅 macOS；WebKit 内核实测 ≠ Safari 实测）、macOS、Linux（WSL 被安全策略禁用）、移动端真机、商城内嵌运行环境。Firefox/WebKit 为 Playwright 打包版，非系统原版浏览器。权限撤销、中文路径下载在 headless 下降级路径实测，真实图形界面的文件选择器行为未逐项验证。
+- 完整用法见 [workbench-guide.md](workbench-guide.md)。

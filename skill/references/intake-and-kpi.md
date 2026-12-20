@@ -39,8 +39,8 @@
 | 校验错误数 | 0 error | validation_report.json → ok=true |
 | 证据完整率 | evidence_answers.csv 行数 = 有效样本数；evidence_chain.json 条目数 = 有效样本数 | qa_result.json → EVIDENCE_ROWS、EVIDENCE_CHAIN_VERIFIED |
 | 证据链复核 | verify_result.json → ok=true，逐条哈希与摘要一致 | check 前置 + EVIDENCE_CHAIN_VERIFIED |
-| 交付质量门禁 | check 全部通过（16 项） | qa_result.json → ok=true |
-| 置信度门槛 | L2 达「中」或「中高」；L1 明示「探索版」 | metrics.json → sample.confidence |
+| 交付质量门禁 | check 全部通过（17 项） | qa_result.json → ok=true |
+| 样本覆盖档位门槛 | L2 达「中」或「中高」（覆盖档位，非统计置信水平）；L1 明示「探索版」 | metrics.json → sample.confidence |
 | 交付周期 | L1 ≤ 3 工作日、L2 ≤ 5 工作日 | 订单记录 |
 | 解读会完成率 | L2/L3 100%（客户取消需书面确认） | 会议纪要 |
 | 复测同口径率 | 同题集、同平台、同轮次 = 100% | 两期 questions/plan 对比 |
