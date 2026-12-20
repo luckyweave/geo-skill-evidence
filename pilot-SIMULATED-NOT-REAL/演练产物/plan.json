@@ -1,0 +1,30 @@
+{
+  "schema": "geo-audit-plan/v1",
+  "client_id": "qinglan-demo",
+  "brand": "青岚记账",
+  "engines": [
+    "豆包",
+    "DeepSeek",
+    "通义千问",
+    "腾讯元宝",
+    "Kimi"
+  ],
+  "rounds": 3,
+  "question_count": 10,
+  "query_ids": [
+    "Q01",
+    "Q02",
+    "Q03",
+    "Q04",
+    "Q05",
+    "Q06",
+    "Q07",
+    "Q08",
+    "Q09",
+    "Q10"
+  ],
+  "planned_runs": 150,
+  "sampling_method": "manual_public_ui",
+  "sampling_batch_id": "B-20261219",
+  "sampling_note": "由操作者在各 AI 平台公开界面逐题提问，将原始回答、引擎、时间、引用 URL 记录到 answers.csv；本技能不自动抓取平台，也不调用平台 API。"
+}

@@ -51,6 +51,8 @@
 | E-PACK-INPUT / E-PACK-IO | 交付包前置未满足 / 写出失败 |
 | QA 检查项 ID（如 EVIDENCE_CHAIN_VERIFIED、RUBRIC_FRESH、ADVISOR_GROUNDED） | check 的失败项，见 qa_result.json |
 
+**错误可自愈（fix 提示）**：所有 E-* 错误输出在屏幕与 `validation_report.json` / `import_report.json` 中都附一条非空 `fix:` 建议（如 `E-TIME … | fix: sampled_at 需带时区偏移，如 2026-12-19T10:00:00+08:00`）。fix 映射表是 `scripts/geo_core.py` 的 `ERROR_FIXES`，按错误码最长前缀匹配；新增错误码请同步补 `fix`。退出码与错误码文本不受影响。
+
 ## 4. 输出目录树（完整交付）
 
 ```text

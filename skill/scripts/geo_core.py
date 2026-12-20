@@ -351,3 +351,62 @@ VALID_TONES = ("positive", "neutral", "mixed", "negative")
 TONE_LABELS = {"positive": "正面", "neutral": "中性", "mixed": "褒贬混合", "negative": "负面"}
 CATEGORY_LABELS = {"own": "品牌自有", "competitor": "竞品自有", "ugc": "社区/UGC", "review": "评测/目录",
                    "media": "行业媒体", "reference": "百科/参考资料", "other": "其他"}
+
+# --------------------------------------------------------------------------
+# Error fix hints (G-T03): every E-* error carries an actionable fix line.
+# Prefix matching: a code falls back to the longest matching prefix key.
+# --------------------------------------------------------------------------
+ERROR_FIXES = {
+    "E-PROFILE": "按 templates/client_profile.template.json 填全字段并替换全部【】占位符后重跑 plan",
+    "E-MISSING-FILE": "确认文件已生成且路径正确；主流程按 plan → validate → analyze → verify → report → check 顺序执行",
+    "E-QUESTIONS-HEADER": "questions.csv 需含 query_id,question,intent,weight 四列，先重跑 plan",
+    "E-ANSWERS-HEADER": "answers.csv 需为十列契约（answer_id…operator_note），照 templates/answers.template.csv",
+    "E-DUP-ID": "answer_id 每条唯一，删除重复行后重跑 validate",
+    "E-DUP-CELL": "同一 query_id/engine/round 只能一条，删除重复行后重跑 validate",
+    "E-UNKNOWN-Q": "query_id 必须在 questions.csv 中，重跑 plan 生成问题集后再填 answers",
+    "E-UNKNOWN-ENGINE": "engine 必须在 plan.engines 中，或改 profile.engines 后重新 plan",
+    "E-ROUND": "round 为 1 到 plan.rounds 的整数，修正后重跑 validate",
+    "E-TIME": "sampled_at 需带时区偏移，如 2026-12-19T10:00:00+08:00 或 ...Z",
+    "E-EMPTY-ANSWER": "answer_text 粘贴平台回答原文（≥10 字符），不要摘要或留空",
+    "E-CAPTURE": "source_capture 填 captured / none / missing 之一",
+    "E-CAPTURE-URL": "captured 须有可解析 URL；无来源改填 none；未核实填 missing",
+    "E-CAPTURE-CONFLICT": "source_capture=none/missing 时 cited_urls 必须为空；有确认来源改填 captured",
+    "E-COVERAGE": "有效样本覆盖率低于硬门槛，补齐采样到 ≥60% 后重跑 validate",
+    "E-Q-NO-DATA": "每个问题至少采 1 条样本，补齐零样本问题后重跑 validate",
+    "E-ENGINE-NO-DATA": "每个平台至少采 1 条；不测的平台从 profile.engines 删除后重新 plan",
+    "E-CHAIN": "按 verify_result.json 定位：恢复被改文件重跑 verify，或重新 analyze → verify，不得手改哈希",
+    "E-PACK": "pack 前置 verify ok 且 check 全过；先跑 run 或依次 analyze → verify → report → check",
+    "E-WB": "检查工作台状态 JSON 的十列契约、时区与来源三态，重新导出后运行 export-workbench",
+    "E-TREND": "两期须同客户/同品牌、同问题集（含权重指纹）/同平台/同轮次/同口径",
+    "E-BASELINE": "先完成 analyze 生成 metrics.json 与证据链，再运行 baseline",
+    "E-COMPARE": "先完成 analyze 生成 metrics.json 与 evidence_answers.csv，再运行 compare",
+    "E-CONTENT": "提供 --dir（含客户目录）或 --text / --csv 之一",
+    "E-ENV": "安装 Python 3.8+ 官方发行版，确认 data/rubric.json 可加载，见 references/setup-guide.md",
+}
+
+
+def fix_for(code):
+    """Return an actionable fix hint for an error code (longest-prefix match)."""
+    code = str(code or "").strip()
+    if code in ERROR_FIXES:
+        return ERROR_FIXES[code]
+    best = ""
+    for k in ERROR_FIXES:
+        if code.startswith(k) and len(k) > len(best):
+            best = k
+    if best:
+        return ERROR_FIXES[best]
+    return "按输出定位输入问题后重跑；完整错误码见 references/cli-and-checks.md"
+
+
+def attach_fixes(report):
+    """Attach a non-empty `fix` hint to every error/warning item in a report.
+
+    Adds a field only; does not change code/message/exit codes, so existing
+    fixtures that assert on error codes remain valid.
+    """
+    for bucket in ("errors", "warnings"):
+        for item in report.get(bucket) or []:
+            if isinstance(item, dict) and "code" in item:
+                item.setdefault("fix", fix_for(item["code"]))
+    return report

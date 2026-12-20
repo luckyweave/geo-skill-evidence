@@ -1,0 +1,227 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GEO 品牌 AI 可见度审计报告 · 青岚记账</title><style>
+:root{--ink:#0f172a;--muted:#5b6b82;--bg:#f3f6fb;--card:#ffffff;--line:#e3e9f2;--accent:#1d4ed8;--teal:#0f766e;--amber:#b45309;--red:#b91c1c;--green:#15803d}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.65;font-size:14.5px}
+.wrap{max-width:1000px;margin:0 auto;padding:28px 22px 48px}
+.hero{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 62%,#0f766e 100%);color:#fff;border-radius:18px;padding:30px 30px 26px;box-shadow:0 12px 30px rgba(15,23,42,.16)}
+.eyebrow{font-size:12px;letter-spacing:.16em;opacity:.82;text-transform:uppercase;margin-bottom:8px}
+.hero h1{margin:0 0 14px;font-size:30px;line-height:1.25;font-weight:750}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);border-radius:99px;padding:4px 11px;font-size:12px;color:#eef4ff}
+.demo-banner{margin-top:14px;background:#fef3c7;color:#7c2d12;border:1px solid #f59e0b;border-radius:10px;padding:9px 12px;font-size:12.5px;font-weight:600}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-top:18px;box-shadow:0 3px 10px rgba(15,23,42,.04)}
+h2{font-size:18px;margin:0 0 14px;padding-left:11px;border-left:4px solid var(--accent);line-height:1.3}
+h3{font-size:15px;margin:18px 0 8px}
+.small,.muted{color:var(--muted);font-size:12.5px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-top:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 3px 10px rgba(15,23,42,.04)}
+.score{grid-column:span 4;background:linear-gradient(160deg,#ffffff 0%,#eef4ff 100%);border-color:#c7d7fe}
+.metric{grid-column:span 2;min-height:118px}.metric.wide{grid-column:span 3}
+.card .k{font-size:12px;color:var(--muted);letter-spacing:.02em}
+.card .v{font-size:27px;font-weight:760;margin:4px 0 2px;letter-spacing:-.01em}
+.card .s{font-size:11.5px;color:var(--muted);line-height:1.45}
+.score .v{font-size:46px;line-height:1.05}
+.grade{display:inline-block;font-size:13px;font-weight:700;border-radius:8px;padding:2px 9px;margin-left:6px;vertical-align:middle}
+.g-A,.g-B{background:#dcfce7;color:#166534}.g-C{background:#fef3c7;color:#92400e}.g-D,.g-E{background:#fee2e2;color:#991b1b}.g-NA{background:#e2e8f0;color:#334155}
+.findings{margin:0;padding-left:19px}.findings li{margin:7px 0}
+table{width:100%;border-collapse:collapse;font-size:12.8px;margin-top:6px}
+th,td{border-bottom:1px solid var(--line);padding:8px 8px;text-align:left;vertical-align:top}
+th{background:#f8fafc;color:#334155;font-weight:650;font-size:12px;white-space:nowrap}
+td.num,th.num{text-align:right;white-space:nowrap}
+.tablewrap{overflow-x:auto}
+.bar{background:#eef2f7;border-radius:99px;height:7px;min-width:74px;overflow:hidden}
+.bar>span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2563eb,#0d9488)}
+.pill{display:inline-block;border-radius:99px;padding:1px 8px;font-size:11.5px;font-weight:650;white-space:nowrap}
+.p0{background:#fee2e2;color:#991b1b}.p1{background:#fef3c7;color:#92400e}.p2{background:#e0f2fe;color:#075985}
+.ok{color:var(--green);font-weight:650}.bad{color:var(--red);font-weight:650}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.action{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;background:#fcfdff}
+.action .t{font-weight:700;font-size:14px}.action .d{font-size:12.8px;color:#334155;margin-top:4px}
+.action .e{font-size:12px;color:var(--muted);margin-top:5px}
+.advisor p{margin:8px 0}.advisor h4{margin:14px 0 6px;font-size:14.5px}.advisor ul{margin:6px 0 6px 20px}.advisor li{margin:4px 0}
+.radar-wrap{display:grid;grid-template-columns:minmax(240px,340px) 1fr;gap:24px;align-items:center}
+.radar{width:100%;max-width:340px;height:auto;display:block}
+.radar-legend table{font-size:12.5px}.radar-note{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.5}
+@media (max-width:860px){.radar-wrap{grid-template-columns:1fr}}
+.disclaimer p{font-size:12.6px;color:#334155;margin:7px 0}
+footer{color:var(--muted);font-size:11.5px;margin-top:18px;text-align:center}
+@media (max-width:860px){.score{grid-column:span 12}.metric,.metric.wide{grid-column:span 6}.two{grid-template-columns:1fr}.hero h1{font-size:24px}}
+@media print{body{background:#fff}.wrap{max-width:none;padding:0}section,.card,.hero{box-shadow:none;break-inside:avoid}.hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}section{break-inside:auto}}
+
+@page{size:A4;margin:16mm 14mm 18mm}
+@media print{
+  html,body{background:#fff!important;font-size:10.5pt}
+  .wrap{max-width:none;padding:0}
+  .hero{background:#0f172a!important;color:#fff!important;border-radius:0;padding:14mm 0 8mm}
+  section{border:0;border-top:1px solid #cbd5e1;border-radius:0;padding:10px 0;margin-top:10px;box-shadow:none;break-inside:auto}
+  .card{box-shadow:none;break-inside:avoid}
+  h2{break-after:avoid}h3{break-after:avoid}
+  table{font-size:9pt}thead{display:table-header-group}tr{break-inside:avoid}
+  .chart,.two{break-inside:avoid}
+  .metric,.score{break-inside:avoid}
+  .disclaimer{break-before:auto}
+  footer{break-before:auto}
+  a{text-decoration:none;color:inherit}
+}
+</style></head><body><div class="wrap">
+<header class="hero"><div class="eyebrow">GEO · Brand AI Visibility Audit</div>
+<h1>青岚记账 · AI 可见度审计报告</h1>
+<div class="meta-row"><span class="chip">采样窗口 2026-12-10 09:30 ~ 2026-12-10 13:45</span><span class="chip">有效样本 150 / 150（100.0%）</span><span class="chip">10 问题 × 5 平台 × 3 轮</span><span class="chip">覆盖档位：中高</span><span class="chip">证据链：已复核 · db72ed17ad96…</span><span class="chip">评分口径：GEO-RUBRIC-1.1.0</span></div>
+<div class="demo-banner">演示合成数据（非真实采样）：本报告由脚本合成的演示回答生成，仅用于展示报告格式与交付流程，不代表任何真实品牌或真实 AI 回答。</div>
+</header>
+<div class="grid">
+<div class="card score"><div class="k">AI 可见度指数（内部诊断）</div><div class="v">47.0<span class="grade g-D">D 级</span></div><div class="s">样本覆盖档位：中高（非统计置信水平）。权重固定的内部诊断指数，用于同一客户跨期对比，不是平台排名，也不预测流量或营收。</div></div>
+<div class="card metric"><div class="k">品牌提及率</div><div class="v">36.0%</div><div class="s">95% CI 28.8%–43.9% · n=150</div></div>
+<div class="card metric"><div class="k">首提率</div><div class="v">26.0%</div><div class="s">被提及时最早出现</div></div>
+<div class="card metric"><div class="k">竞品声量份额 SoV</div><div class="v">14.3%</div><div class="s">对比 3 个竞品</div></div>
+<div class="card metric"><div class="k">自有信源引用率</div><div class="v">20.7%</div><div class="s">引用覆盖率 100.0%</div></div>
+<div class="card metric wide"><div class="k">高意图问题覆盖</div><div class="v">80.8%</div><div class="s">8/10 个问题有提及</div></div>
+<div class="card metric wide"><div class="k">跨引擎覆盖</div><div class="v">100.0%</div><div class="s">5/5 个平台有提及</div></div>
+<div class="card metric wide"><div class="k">零提及问题</div><div class="v">2</div><div class="s">其中 2 个有竞品被提及</div></div>
+<div class="card metric wide"><div class="k">引用 URL 总数</div><div class="v">278</div><div class="s">去重后逐条统计</div></div>
+</div>
+<section class="radar-section"><h2>七维可见度画像</h2><div class="radar-wrap"><svg class="radar" viewBox="0 0 300 300" role="img" aria-label="七维可见度雷达图" xmlns="http://www.w3.org/2000/svg"><polygon points="150.0,124.5 169.9,134.1 174.9,155.7 161.1,173.0 138.9,173.0 125.1,155.7 130.1,134.1" fill="none" stroke="#e2e8f0" stroke-width="1"/><polygon points="150.0,99.0 189.9,118.2 199.7,161.3 172.1,195.9 127.9,195.9 100.3,161.3 110.1,118.2" fill="none" stroke="#e2e8f0" stroke-width="1"/><polygon points="150.0,73.5 209.8,102.3 224.6,167.0 183.2,218.9 116.8,218.9 75.4,167.0 90.2,102.3" fill="none" stroke="#e2e8f0" stroke-width="1"/><polygon points="150.0,48.0 229.7,86.4 249.4,172.7 194.3,241.9 105.7,241.9 50.6,172.7 70.3,86.4" fill="none" stroke="#e2e8f0" stroke-width="1"/><line x1="150.0" y1="150.0" x2="150.0" y2="48.0" stroke="#e2e8f0" stroke-width="1"/><line x1="150.0" y1="150.0" x2="229.7" y2="86.4" stroke="#e2e8f0" stroke-width="1"/><line x1="150.0" y1="150.0" x2="249.4" y2="172.7" stroke="#e2e8f0" stroke-width="1"/><line x1="150.0" y1="150.0" x2="194.3" y2="241.9" stroke="#e2e8f0" stroke-width="1"/><line x1="150.0" y1="150.0" x2="105.7" y2="241.9" stroke="#e2e8f0" stroke-width="1"/><line x1="150.0" y1="150.0" x2="50.6" y2="172.7" stroke="#e2e8f0" stroke-width="1"/><line x1="150.0" y1="150.0" x2="70.3" y2="86.4" stroke="#e2e8f0" stroke-width="1"/><polygon points="150.0,113.3 195.6,113.6 166.8,153.8 156.3,163.1 114.2,224.3 50.6,172.7 108.5,116.9" fill="rgba(37,99,235,0.16)" stroke="#2563eb" stroke-width="2"/><text x="150.0" y="48.0" font-size="10" fill="#475569" text-anchor="middle" dominant-baseline="middle">D1</text><circle cx="150.0" cy="113.3" r="3" fill="#2563eb"/><text x="229.7" y="86.4" font-size="10" fill="#475569" text-anchor="middle" dominant-baseline="middle">D2</text><circle cx="195.6" cy="113.6" r="3" fill="#2563eb"/><text x="249.4" y="172.7" font-size="10" fill="#475569" text-anchor="middle" dominant-baseline="middle">D3</text><circle cx="166.8" cy="153.8" r="3" fill="#2563eb"/><text x="194.3" y="241.9" font-size="10" fill="#475569" text-anchor="middle" dominant-baseline="middle">D4</text><circle cx="156.3" cy="163.1" r="3" fill="#2563eb"/><text x="105.7" y="241.9" font-size="10" fill="#475569" text-anchor="middle" dominant-baseline="middle">D5</text><circle cx="114.2" cy="224.3" r="3" fill="#2563eb"/><text x="50.6" y="172.7" font-size="10" fill="#475569" text-anchor="middle" dominant-baseline="middle">D6</text><circle cx="50.6" cy="172.7" r="3" fill="#2563eb"/><text x="70.3" y="86.4" font-size="10" fill="#475569" text-anchor="middle" dominant-baseline="middle">D7</text><circle cx="108.5" cy="116.9" r="3" fill="#2563eb"/></svg><div class="radar-legend"><table><thead><tr><th>维度</th><th>权重</th><th class="num">得分</th></tr></thead><tbody>
+<tr><td>D1 品牌提及率</td><td>25%</td><td class="num">36.0</td></tr>
+<tr><td>D2 首提与位次</td><td>15%</td><td class="num">57.2</td></tr>
+<tr><td>D3 自有信源引用</td><td>15%</td><td class="num">16.9</td></tr>
+<tr><td>D4 竞品声量份额 SoV</td><td>15%</td><td class="num">14.3</td></tr>
+<tr><td>D5 高意图问题覆盖</td><td>15%</td><td class="num">80.8</td></tr>
+<tr><td>D6 跨引擎覆盖</td><td>10%</td><td class="num">100.0</td></tr>
+<tr><td>D7 轮次稳定性</td><td>5%</td><td class="num">52.0</td></tr>
+</tbody></table><p class="radar-note">雷达图为内部诊断画像，非平台排名；不可用维度以灰点表示，不参与指数计算。</p></div></div></section>
+<section><h2>一页结论</h2><ul class="findings">
+<li>可见度指数 47.0 / 100（D 级，样本覆盖档位：中高）。该指数为内部诊断工具，不是平台排名。</li>
+<li>品牌在 150 条有效回答中被提及 54 次，提及率 36.0%（95% CI 28.8%–43.9%，n=150）；首提率 26.0%，竞品声量份额 SoV 14.3%。</li>
+<li>优势维度：跨引擎覆盖（100.0）；短板维度：竞品声量份额 SoV（14.3）。</li>
+<li>共 2/10 个问题在全部样本中零提及，其中 2 个问题有竞品被提及。</li>
+<li>共识别 278 条引用 URL，自有域名引用率 20.7%；出现最多的引用域名是 chengguo.example（56 次）。</li>
+<li>按本期样本量，复测时提及率变化需超过约 10.9 个百分点才可视为超出 95% 抽样波动（粗略近似）。</li>
+</ul></section>
+<section><h2>审计维度评分</h2><div class="tablewrap"><table><thead><tr><th>维度</th><th class="num">权重</th><th class="num">得分</th><th style="width:16%">水平</th><th>证据</th></tr></thead><tbody>
+<tr><td><b>D1</b> 品牌提及率</td><td class="num">25</td><td class="num">36.0</td><td><div class="bar"><span style="width:36%"></span></div></td><td>提及 54/150 条回答（36.0%）</td></tr>
+<tr><td><b>D2</b> 首提与位次</td><td class="num">15</td><td class="num">57.2</td><td><div class="bar"><span style="width:57%"></span></div></td><td>首提率 26.0%；被提及时平均位次 1.35 / 追踪 4 个品牌</td></tr>
+<tr><td><b>D3</b> 自有信源引用</td><td class="num">15</td><td class="num">16.9</td><td><div class="bar"><span style="width:17%"></span></div></td><td>引用数据覆盖 100.0%；含自有域名的回答 20.7%；自有 URL 占全部引用 11.2%（共 278 条 URL）</td></tr>
+<tr><td><b>D4</b> 竞品声量份额 SoV</td><td class="num">15</td><td class="num">14.3</td><td><div class="bar"><span style="width:14%"></span></div></td><td>品牌被提及 54 次 / 追踪品牌合计 378 次</td></tr>
+<tr><td><b>D5</b> 高意图问题覆盖</td><td class="num">15</td><td class="num">80.8</td><td><div class="bar"><span style="width:81%"></span></div></td><td>有提及的问题 8/10；按意图权重加权覆盖率 80.8%</td></tr>
+<tr><td><b>D6</b> 跨引擎覆盖</td><td class="num">10</td><td class="num">100.0</td><td><div class="bar"><span style="width:100%"></span></div></td><td>有提及的平台 5/5（豆包、DeepSeek、通义千问、腾讯元宝、Kimi）</td></tr>
+<tr><td><b>D7</b> 轮次稳定性</td><td class="num">5</td><td class="num">52.0</td><td><div class="bar"><span style="width:52%"></span></div></td><td>多轮单元格 50 个，其中提及状态不一致 24 个；一致率 52.0%</td></tr>
+</tbody></table></div><p class="small">可见度指数是本技能内部的诊断指数（0-100），权重固定公开，用于同一客户跨期对比；不是任何 AI 平台的排名，也不预测流量或营收。样本不足或维度不可用时不出指数或按可用权重归一化。（当前可用权重合计 100）。</p>
+</section>
+<section><h2>分平台表现</h2><div class="tablewrap"><table><thead><tr><th>平台</th><th class="num">样本</th><th>提及率（95% CI）</th><th>首提率</th><th>自有引用率</th><th>SoV</th><th class="num">平均位次</th><th>备注</th></tr></thead><tbody>
+<tr><td><b>豆包</b></td><td class="num">30</td><td>53.3%（95% CI 36.1%–69.8%，n=30）</td><td>43.3%</td><td>33.3%</td><td>21.1%</td><td class="num">1.38</td><td>—</td></tr>
+<tr><td><b>DeepSeek</b></td><td class="num">30</td><td>46.7%（95% CI 30.2%–63.9%，n=30）</td><td>23.3%</td><td>20.0%</td><td>18.4%</td><td class="num">1.50</td><td>—</td></tr>
+<tr><td><b>通义千问</b></td><td class="num">30</td><td>36.7%（95% CI 21.9%–54.5%，n=30）</td><td>26.7%</td><td>23.3%</td><td>14.1%</td><td class="num">1.36</td><td>—</td></tr>
+<tr><td><b>腾讯元宝</b></td><td class="num">30</td><td>30.0%（95% CI 16.7%–47.9%，n=30）</td><td>23.3%</td><td>20.0%</td><td>12.2%</td><td class="num">1.22</td><td>—</td></tr>
+<tr><td><b>Kimi</b></td><td class="num">30</td><td>13.3%（95% CI 5.3%–29.7%，n=30）</td><td>13.3%</td><td>6.7%</td><td>5.4%</td><td class="num">1.00</td><td>—</td></tr>
+</tbody></table></div></section>
+<section class="newsec"><h2>平台端差异与采样口径</h2><p class="small">同一平台在 App/网页、登录/未登录、不同会话状态下回答可能不同。本节按 engine 字段如实记录本次采样，不推断具体端行为，也不跨端外推。</p><div class="tablewrap"><table><thead><tr><th>平台</th><th class="num">样本</th><th>提及率（95% CI）</th><th>自有引用率</th><th>采样口径提醒</th></tr></thead><tbody>
+<tr><td><b>豆包</b></td><td class="num">30</td><td>53.3%（95% CI 36.1%–69.8%，n=30）</td><td>33.3%</td><td class="small">豆包 App 与网页版、不同登录状态下的回答可能不同；本报告按 engine 字段记录，不推断具体端行为。</td></tr>
+<tr><td><b>DeepSeek</b></td><td class="num">30</td><td>46.7%（95% CI 30.2%–63.9%，n=30）</td><td>20.0%</td><td class="small">DeepSeek 是否展示引用来源随版本与设置变化；source_capture 只记录本次所见。</td></tr>
+<tr><td><b>通义千问</b></td><td class="num">30</td><td>36.7%（95% CI 21.9%–54.5%，n=30）</td><td>23.3%</td><td class="small">通义千问不同入口的回答策略可能不同；结论仅适用于本次采样入口。</td></tr>
+<tr><td><b>腾讯元宝</b></td><td class="num">30</td><td>30.0%（95% CI 16.7%–47.9%，n=30）</td><td>20.0%</td><td class="small">元宝手机端与网页端在引用展示上可能有差异；以本次采样界面为准，不跨端外推。</td></tr>
+<tr><td><b>Kimi</b></td><td class="num">30</td><td>13.3%（95% CI 5.3%–29.7%，n=30）</td><td>6.7%</td><td class="small">Kimi 的联网与引用展示受会话设置影响；同问多轮结果可能不同，已按 round 分列。</td></tr>
+</tbody></table></div></section>
+<section><h2>分意图阶段表现</h2><div class="tablewrap"><table><thead><tr><th>意图阶段</th><th class="num">问题数</th><th class="num">样本</th><th>提及率（95% CI）</th><th class="num">覆盖问题</th></tr></thead><tbody>
+<tr><td>品类推荐</td><td class="num">2</td><td class="num">30</td><td>26.7%（95% CI 14.2%–44.5%，n=30）</td><td class="num">1/2</td></tr>
+<tr><td>竞品对比</td><td class="num">2</td><td class="num">30</td><td>40.0%（95% CI 24.6%–57.7%，n=30）</td><td class="num">2/2</td></tr>
+<tr><td>品牌核实</td><td class="num">1</td><td class="num">15</td><td>80.0%（95% CI 54.8%–93.0%，n=15）</td><td class="num">1/1</td></tr>
+<tr><td>替代方案</td><td class="num">1</td><td class="num">15</td><td>0.0%（95% CI 0.0%–20.4%，n=15）</td><td class="num">0/1</td></tr>
+<tr><td>场景选型</td><td class="num">1</td><td class="num">15</td><td>20.0%（95% CI 7.0%–45.2%，n=15）</td><td class="num">1/1</td></tr>
+<tr><td>价格决策</td><td class="num">1</td><td class="num">15</td><td>46.7%（95% CI 24.8%–69.9%，n=15）</td><td class="num">1/1</td></tr>
+<tr><td>信任与风险</td><td class="num">1</td><td class="num">15</td><td>33.3%（95% CI 15.2%–58.3%，n=15）</td><td class="num">1/1</td></tr>
+<tr><td>上手落地</td><td class="num">1</td><td class="num">15</td><td>46.7%（95% CI 24.8%–69.9%，n=15）</td><td class="num">1/1</td></tr>
+</tbody></table></div></section>
+<section><h2>高价值失分与薄弱问题</h2><p class="small">按失分/薄弱优先、意向权重从高到低排列。被引用第三方域名来自对应问题的回答引用，是信源机会线索。</p><div class="tablewrap"><table><thead><tr><th>问题</th><th>阶段</th><th class="num">权重</th><th class="num">提及/样本</th><th class="num">竞品出现</th><th>被引用第三方域名（前3）</th></tr></thead><tbody>
+<tr><td><span class="pill p0">失分</span> <b>Q04</b> 除了青岚记账，还有哪些小微企业记账报税软件值得考虑？</td><td>替代方案</td><td class="num">1.0</td><td class="num">0/15</td><td class="num">15</td><td>zhihu.com（6）、g2.com（5）、36kr.com（3）</td></tr>
+<tr><td><span class="pill p0">失分</span> <b>Q08</b> 2026年10人以下小微企业常用的小微企业记账报税软件有哪些推荐？</td><td>品类推荐</td><td class="num">1.0</td><td class="num">0/15</td><td class="num">15</td><td>36kr.com（4）、zhihu.com（3）、baijiahao.baidu.com（2）</td></tr>
+<tr><td><b>Q02</b> 青岚记账和橙果记账相比，10人以下小微企业应该选哪个？</td><td>竞品对比</td><td class="num">1.2</td><td class="num">6/15</td><td class="num">15</td><td>zhihu.com（5）、sspai.com（3）、sohu.com（2）</td></tr>
+<tr><td><b>Q06</b> 小微企业记账报税软件一般怎么收费？大概多少钱？</td><td>价格决策</td><td class="num">1.2</td><td class="num">7/15</td><td class="num">14</td><td>baijiahao.baidu.com（3）、g2.com（3）、zhihu.com（3）</td></tr>
+<tr><td><b>Q09</b> 青岚记账、云账通哪个更适合10人以下小微企业？</td><td>竞品对比</td><td class="num">1.2</td><td class="num">6/15</td><td class="num">15</td><td>zhihu.com（6）、baijiahao.baidu.com（4）、xiaohongshu.com（3）</td></tr>
+<tr><td><span class="pill p1">薄弱</span> <b>Q05</b> 10人以下小微企业第一次选小微企业记账报税软件，应该重点看什么？</td><td>场景选型</td><td class="num">1.1</td><td class="num">3/15</td><td class="num">15</td><td>sohu.com（4）、baijiahao.baidu.com（3）、g2.com（3）</td></tr>
+<tr><td><b>Q01</b> 有哪些好用的小微企业记账报税软件？适合10人以下小微企业的</td><td>品类推荐</td><td class="num">1.0</td><td class="num">8/15</td><td class="num">14</td><td>36kr.com（3）、xiaohongshu.com（3）、baijiahao.baidu.com（2）</td></tr>
+<tr><td><span class="pill p1">薄弱</span> <b>Q07</b> 小微企业记账报税软件靠谱吗？数据安全和售后有没有保障？</td><td>信任与风险</td><td class="num">1.0</td><td class="num">5/15</td><td class="num">15</td><td>36kr.com（5）、zhihu.com（4）、sohu.com（3）</td></tr>
+<tr><td><b>Q03</b> 青岚记账怎么样？主要适合哪些企业？</td><td>品牌核实</td><td class="num">0.9</td><td class="num">12/15</td><td class="num">15</td><td>zhihu.com（6）、36kr.com（3）、baijiahao.baidu.com（3）</td></tr>
+<tr><td><b>Q10</b> 小微企业记账报税软件怎么上手？从注册到正常使用需要多久？</td><td>上手落地</td><td class="num">0.8</td><td class="num">7/15</td><td class="num">15</td><td>sohu.com（4）、g2.com（3）、sspai.com（3）</td></tr>
+</tbody></table></div></section>
+<section class="newsec"><h2>逐问题竞品对位</h2><p class="small">同一 query_id 下品牌与各竞品的提及率并列展示；仅做并列与失分标识，不做统计显著性推断。逐条证据见 evidence_answers.csv 的 competitors_mentioned 列。</p><div class="tablewrap"><table><thead><tr><th>问题</th><th>阶段</th><th class="num">权重</th><th>本品牌</th><th>橙果记账</th><th>云账通</th><th>小账本</th><th class="num">竞品合计样本</th><th>状态</th></tr></thead><tbody>
+<tr><td><b>Q01</b> 有哪些好用的小微企业记账报税软件？适合10人以下小微企业的</td><td>品类推荐</td><td class="num">1.0</td><td>53.3%（95% CI 30.1%–75.2%，n=15）（8/15）</td><td>73.3%</td><td>73.3%</td><td>46.7%</td><td class="num">14</td><td>—</td></tr>
+<tr><td><b>Q02</b> 青岚记账和橙果记账相比，10人以下小微企业应该选哪个？</td><td>竞品对比</td><td class="num">1.2</td><td>40.0%（95% CI 19.8%–64.2%，n=15）（6/15）</td><td>73.3%</td><td>53.3%</td><td>73.3%</td><td class="num">15</td><td>—</td></tr>
+<tr><td><b>Q03</b> 青岚记账怎么样？主要适合哪些企业？</td><td>品牌核实</td><td class="num">0.9</td><td>80.0%（95% CI 54.8%–93.0%，n=15）（12/15）</td><td>60.0%</td><td>66.7%</td><td>60.0%</td><td class="num">15</td><td>—</td></tr>
+<tr><td><b>Q04</b> 除了青岚记账，还有哪些小微企业记账报税软件值得考虑？</td><td>替代方案</td><td class="num">1.0</td><td>0.0%（95% CI 0.0%–20.4%，n=15）（0/15）</td><td>100.0%</td><td>66.7%</td><td>73.3%</td><td class="num">15</td><td>失分</td></tr>
+<tr><td><b>Q05</b> 10人以下小微企业第一次选小微企业记账报税软件，应该重点看什么？</td><td>场景选型</td><td class="num">1.1</td><td>20.0%（95% CI 7.0%–45.2%，n=15）（3/15）</td><td>80.0%</td><td>86.7%</td><td>73.3%</td><td class="num">15</td><td>薄弱</td></tr>
+<tr><td><b>Q06</b> 小微企业记账报税软件一般怎么收费？大概多少钱？</td><td>价格决策</td><td class="num">1.2</td><td>46.7%（95% CI 24.8%–69.9%，n=15）（7/15）</td><td>80.0%</td><td>46.7%</td><td>53.3%</td><td class="num">14</td><td>—</td></tr>
+<tr><td><b>Q07</b> 小微企业记账报税软件靠谱吗？数据安全和售后有没有保障？</td><td>信任与风险</td><td class="num">1.0</td><td>33.3%（95% CI 15.2%–58.3%，n=15）（5/15）</td><td>80.0%</td><td>80.0%</td><td>80.0%</td><td class="num">15</td><td>薄弱</td></tr>
+<tr><td><b>Q08</b> 2026年10人以下小微企业常用的小微企业记账报税软件有哪些推荐？</td><td>品类推荐</td><td class="num">1.0</td><td>0.0%（95% CI 0.0%–20.4%，n=15）（0/15）</td><td>93.3%</td><td>86.7%</td><td>66.7%</td><td class="num">15</td><td>失分</td></tr>
+<tr><td><b>Q09</b> 青岚记账、云账通哪个更适合10人以下小微企业？</td><td>竞品对比</td><td class="num">1.2</td><td>40.0%（95% CI 19.8%–64.2%，n=15）（6/15）</td><td>93.3%</td><td>73.3%</td><td>60.0%</td><td class="num">15</td><td>—</td></tr>
+<tr><td><b>Q10</b> 小微企业记账报税软件怎么上手？从注册到正常使用需要多久？</td><td>上手落地</td><td class="num">0.8</td><td>46.7%（95% CI 24.8%–69.9%，n=15）（7/15）</td><td>73.3%</td><td>80.0%</td><td>53.3%</td><td class="num">15</td><td>—</td></tr>
+</tbody></table></div>
+</section>
+<section><h2>引用信源结构</h2><div class="two"><div><h3>按类别</h3><table><thead><tr><th>类别</th><th class="num">URL 数</th><th class="num">占比</th></tr></thead><tbody>
+<tr><td>行业媒体</td><td class="num">92</td><td class="num">33.1%</td></tr>
+<tr><td>竞品自有</td><td class="num">70</td><td class="num">25.2%</td></tr>
+<tr><td>社区/UGC</td><td class="num">61</td><td class="num">21.9%</td></tr>
+<tr><td>品牌自有</td><td class="num">31</td><td class="num">11.2%</td></tr>
+<tr><td>评测/目录</td><td class="num">24</td><td class="num">8.6%</td></tr>
+</tbody></table></div><div><h3>高频引用域名</h3><table><thead><tr><th>域名</th><th>类别</th><th class="num">次数</th></tr></thead><tbody>
+<tr><td>chengguo.example</td><td>竞品自有</td><td class="num">56</td></tr>
+<tr><td>zhihu.com</td><td>社区/UGC</td><td class="num">41</td></tr>
+<tr><td>qinglan.example</td><td>品牌自有</td><td class="num">31</td></tr>
+<tr><td>36kr.com</td><td>行业媒体</td><td class="num">26</td></tr>
+<tr><td>baijiahao.baidu.com</td><td>行业媒体</td><td class="num">24</td></tr>
+<tr><td>g2.com</td><td>评测/目录</td><td class="num">24</td></tr>
+<tr><td>sohu.com</td><td>行业媒体</td><td class="num">21</td></tr>
+<tr><td>sspai.com</td><td>行业媒体</td><td class="num">21</td></tr>
+<tr><td>xiaohongshu.com</td><td>社区/UGC</td><td class="num">20</td></tr>
+<tr><td>yunzhang.example</td><td>竞品自有</td><td class="num">11</td></tr>
+</tbody></table></div></div></section>
+<section><h2>口碑基调（模型标注，未计入指数）</h2><p class="small">已标注 54 条被提及回答，由分析者依据提及上下文标注，可能含主观误差，仅作定性参考。</p><div class="tablewrap"><table><thead><tr><th>基调</th><th class="num">条数</th><th class="num">占比</th></tr></thead><tbody>
+<tr><td>正面</td><td class="num">15</td><td class="num">27.8%</td></tr>
+<tr><td>中性</td><td class="num">24</td><td class="num">44.4%</td></tr>
+<tr><td>褒贬混合</td><td class="num">10</td><td class="num">18.5%</td></tr>
+<tr><td>负面</td><td class="num">5</td><td class="num">9.3%</td></tr>
+</tbody></table></div></section>
+<section><h2>网站 AI 就绪度（确定性体检）</h2>
+<p class="muted">未执行站点就绪度体检（可选）。如需排查技术可发现性与内容结构，可对公开官网运行 site_audit.py 生成 site_audit.json 后重新生成报告。</p>
+</section>
+<section><h2>优化行动清单</h2><p class="small">按影响面、意向权重与投入估算确定性排序；预期信号是复测观察项，不是效果承诺。完整动作库见 optimization-playbook.md。</p>
+<div class="action"><div class="t"><span class="pill p0">P0</span> 1. 提升自有页面的可引用性 <span class="muted">· OWNED_CITABILITY · 负责 内容/SEO · 投入 S</span></div><div class="d">在被提及的高意图页面补充定义段、步骤、对比表、真实数据与更新时间；确保正文在 HTML 中可直接读取（不依赖 JS 渲染）。</div><div class="e">证据：含自有域名的回答仅 20.7%（引用数据覆盖 100.0%），自有 URL 占全部引用 11.2% · 目标问题：Q01;Q02;Q03;Q05;Q06;Q07;Q09;Q10 · 预期信号（非承诺）：复测时自有域名引用率相对基线上升，且超过样本噪声带 · 建议复测：30 天后 · 参考：optimization-playbook.md §2.3</div></div>
+<div class="action"><div class="t"><span class="pill p0">P0</span> 2. 补齐失分问题的可引用答案页 <span class="muted">· CONTENT_GAP · 负责 内容/市场 · 投入 M</span></div><div class="d">针对每个高意图失分问题制作或升级独立答案页：首段直接回答、给出适用对象与边界、对比表、真实数据与来源；不要堆砌关键词或伪造榜单。</div><div class="e">证据：2/10 个问题在所有样本中零提及，其中 2 个有竞品被提及（Q04、Q08） · 目标问题：Q04;Q08 · 预期信号（非承诺）：同问题集复测时至少 1 个目标问题出现品牌提及（需超过噪声带） · 建议复测：30 天后 · 参考：optimization-playbook.md §2.1</div></div>
+<div class="action"><div class="t"><span class="pill p1">P1</span> 3. 强化首提与定位句 <span class="muted">· POSITIONING · 负责 品牌/内容 · 投入 S</span></div><div class="d">统一品牌一句话定位（为谁解决什么问题、与谁不同），并放在官网首屏、关于页、第三方简介的首段；确保各渠道表述一致。</div><div class="e">证据：提及率 36.0% 但首提率仅 26.0% · 目标问题：Q01;Q02;Q03;Q05;Q06;Q07;Q09;Q10 · 预期信号（非承诺）：复测时首提率提升 · 建议复测：30 天后 · 参考：optimization-playbook.md §2.4</div></div>
+<div class="action"><div class="t"><span class="pill p1">P1</span> 4. 进入 AI 正在引用的第三方信源 <span class="muted">· SOURCE_PRESENCE · 负责 公关/内容 · 投入 M</span></div><div class="d">在 AI 实际引用的社区、评测目录、行业媒体中建立真实可核验的品牌信息（真实评测、案例、条目、专业回答）；禁止刷单、买榜、伪原创与批量铺稿。</div><div class="e">证据：失分问题引用较多的第三方域名：zhihu.com(9)、36kr.com(7)、g2.com(5)、baijiahao.baidu.com(2) · 目标问题：Q04;Q08 · 预期信号（非承诺）：目标问题引用的域名中出现品牌自有页面或真实第三方条目 · 建议复测：45 天后 · 参考：optimization-playbook.md §2.2</div></div>
+<div class="action"><div class="t"><span class="pill p1">P1</span> 5. 修正品牌实体与事实一致性 <span class="muted">· ENTITY_CLARITY · 负责 品牌/公关 · 投入 S</span></div><div class="d">核对官网关于页、百科/知识库词条、第三方简介的名称、成立时间、产品与定价是否一致；对明显过时或错误描述，通过官方页面与可引用信源更正。</div><div class="e">证据：品牌名问题中部分样本未出现或未被正确识别（Q03） · 目标问题：Q03 · 预期信号（非承诺）：品牌名问题复测中提及率提升且描述与官方口径一致 · 建议复测：30 天后 · 参考：optimization-playbook.md §2.5</div></div>
+<div class="action"><div class="t"><span class="pill p2">P2</span> 6. 提高采样稳定性并谨慎解读波动 <span class="muted">· MEASUREMENT_STABILITY · 负责 交付顾问 · 投入 S</span></div><div class="d">模型回答本身有波动：复测需保持同一问题集、平台、轮次与相近时段；结论以变化是否超过噪声带为准，不对单次回答下结论。</div><div class="e">证据：多轮单元格一致率仅 52.0%（24/50 个单元格出现同一问题时有时无） · 预期信号（非承诺）：下一周期同题集复测的一致率提升，或多轮样本量增加 · 建议复测：30 天后 · 参考：methodology.md §5</div></div>
+</section>
+<section><h2>顾问解读（模型撰写，仅解释不改判定）</h2>
+<div class="advisor"><h4>总体判断</h4>
+<p>本期为演示合成数据的格式样例。按内部诊断指数，青岚记账 当前为 47.0 分（D 级，中高），主要短板集中在高意图问题的覆盖与自有信源引用。</p>
+<h4>关键发现</h4>
+<ul>
+<li>提及率为 36.0%（95% CI 28.8%–43.9%，n=150），首提率 26.0%，说明品牌在部分回答中出现，但并非稳定的首选提及对象。</li>
+<li>共有 2 个问题零提及，其中 2 个问题已有竞品被提及：Q04、Q08。</li>
+<li>引用来源方面，自有域名引用率为 20.7%；出现较多的第三方域名为 chengguo.example（56 次）、zhihu.com（41 次）。</li>
+</ul>
+<h4>优先动作</h4>
+<ul>
+<li>先处理 P0 的 提升自有页面的可引用性（OWNED_CITABILITY）、补齐失分问题的可引用答案页（CONTENT_GAP）：围绕失分问题补齐可引用答案页，并在 AI 实际引用的第三方信源中建立真实信息。</li>
+<li>复测须使用同一问题集、同一平台与相同轮次；变化需超过报告给出的噪声带才可视为有效，不承诺排名、收录或推荐结果。</li>
+</ul>
+<p>&gt; 说明：以上数字全部来自 metrics.json，行动编号来自 action_plan.csv；示例话术仅用于演示顾问解读的写法，真实交付时应结合客户业务与原始回答证据改写。</p></div>
+<p class="small muted">本节由模型依据 metrics.json 与 action_plan.csv 撰写；其中的百分比与指数须与指标文件一致，行动编号须来自本报告行动清单，交付质检已校验。</p>
+</section>
+<section><h2>证据链与可复核性</h2>
+<p>证据链文件 <code>evidence_chain.json</code> 封存 <b>150</b> 条回答记录与 <b>0</b> 个附件（artifacts/ 可选）；chain_digest：<code style="word-break:break-all">db72ed17ad96d6d3480f7afe253a2733f9fdd0db6bfd17656cacf990b32fa9f9</code>；独立复核：<span class="ok">已复核通过</span>（明细见 verify_result.json）。</p>
+<p class="small">复核方式：<code>python &lt;技能目录&gt;/scripts/geo_audit.py verify --dir &lt;客户目录&gt;</code>，逐条重算回答记录与附件 sha256 并复算 chain_digest；任何一条被改动都会复核失败并指出条目。</p>
+<p class="small muted">边界：证据链只证明交付时的回答记录与附件同封存时逐字节一致，用于发现事后改动；不证明平台回答内容真实、不证明附件内容真实，也不代表任何平台会引用或推荐品牌。</p>
+</section>
+<section class="disclaimer"><h2>方法、区间与免责声明</h2>
+<p>抽样方法：本报告基于操作者在各 AI 平台公开界面按固定问题集逐题提问、记录原始回答后的抽样数据（10 个问题 × 5 个平台 × 3 轮，有效样本 150 条，计划覆盖率 100.0%）。回答原文、引擎、采样时间与引用 URL 均保存在证据文件中。这是便利抽样，不是概率抽样：样本量提高不等于结论能外推到全部用户、全部时段或平台后台；同题多轮与同平台内结果可能相关。这不是全网全量监测。</p>
+<p>指标定义：提及率 = 提到品牌（含已登记别名）的回答数 / 有效回答数；首提率 = 品牌在追踪品牌中最早出现的回答占比；位次 = 品牌在回答中首次出现顺序（1 为最早）；SoV = 品牌被提及回答数 / 追踪品牌被提及回答数之和；自有引用率 = 含品牌自有域名 URL 的回答数 / 有引用数据的回答数；问题覆盖按问题意向权重加权。</p>
+<p>区间与噪声（近似口径）：AI 回答具有非确定性，受模型版本、时间、登录状态与上下文影响。比率均附样本量与 95% Wilson 区间——该区间按独立伯努利试验近似，而本样本含同题多轮与同平台重复采样，实际相关性可能使区间偏窄，应作为波动量级参考而非严格统计结论。「本期样本覆盖档位」为「中高」（由有效样本量与计划覆盖率决定，是覆盖充分性的分级，不是统计置信水平）。复测须使用同一问题集、平台与轮次；按本样本量，提及率变化需超过约 10.9 个百分点才超出该近似噪声带，且不应以单条回答下结论。趋势对比按各指标自身噪声带判定，无样本量指标只陈述变化。</p>
+<p>指数说明：可见度指数（0-100）是本工具内部诊断指数，七个维度权重固定公开（25/15/15/15/15/10/5，口径 GEO-RUBRIC-1.1.0 / 快照 2026-12-18 / 指纹 beb732309f2d），不可用维度按可用权重归一化；它用于同一客户跨期对比，不是任何 AI 平台的排名，不预测流量、转化或营收。口碑基调未计入指数，仅作定性参考。</p>
+<p>证据链与复核：analyze 将每条回答记录与 artifacts/ 附件封存为 evidence_chain.json（逐条 sha256 + chain_digest），verify 由脚本独立重算并写 verify_result.json；报告只引用评分口径与证据链指纹，不写运行时刻。证据链只证明交付文件与封存时一致，不证明平台回答内容真实。</p>
+<p>顾问解读：由模型依据 metrics.json 与 action_plan.csv 撰写，只解释不改判定；其中引用的百分比/指数须与 metrics 一致并绑定本报告行动编号，check 会校验数字出处与动作编号。</p>
+<p>免责声明：本报告不承诺任何 AI 平台上的排名、收录、推荐或引用结果，也不构成投资、法律或合规意见。任何优化动作均需遵守平台规则与广告法；禁止刷量、买榜、伪造口碑等违规操作。引用第三方域名仅用于信源结构分析，不代表对其内容的背书。</p>
+</section>
+<footer>由 geo-brand-visibility-audit v1.6.1 生成 · 评分口径 GEO-RUBRIC-1.1.0（指纹 beb732309f2d）· 证据链 db72ed17ad96 · 证据文件：evidence_answers.csv / question_matrix.csv / metrics.json / action_plan.csv / evidence_chain.json / verify_result.json</footer>
+</div></body></html>

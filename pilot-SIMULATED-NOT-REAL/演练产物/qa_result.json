@@ -1,0 +1,92 @@
+{
+  "ok": true,
+  "checks": [
+    {
+      "id": "FILES_PRESENT",
+      "passed": true,
+      "detail": "缺少文件：无"
+    },
+    {
+      "id": "REPORT_SIZE",
+      "passed": true,
+      "detail": "report.md=10866 字符，report.html=28120 字符"
+    },
+    {
+      "id": "PRINT_LAYOUT",
+      "passed": true,
+      "detail": "A4 打印版含 @page/size:A4/break-inside=True"
+    },
+    {
+      "id": "PRINT_SECTIONS",
+      "passed": true,
+      "detail": "打印版含新增章节=True"
+    },
+    {
+      "id": "RADAR_CHART",
+      "passed": true,
+      "detail": "HTML 与打印版含七维雷达图"
+    },
+    {
+      "id": "REQUIRED_DISCLAIMER_TERMS",
+      "passed": true,
+      "detail": "缺少必备表述：无"
+    },
+    {
+      "id": "NO_ABSOLUTE_PROMISES",
+      "passed": true,
+      "detail": "命中禁用绝对化/承诺用语：无"
+    },
+    {
+      "id": "EVIDENCE_ROWS",
+      "passed": true,
+      "detail": "evidence_answers.csv 行数 150，有效样本 150"
+    },
+    {
+      "id": "ACTION_PLAN",
+      "passed": true,
+      "detail": "行动数 6，优先级合法=True"
+    },
+    {
+      "id": "ACTION_IN_REPORT",
+      "passed": true,
+      "detail": "全部 6 个动作均出现在报告中"
+    },
+    {
+      "id": "METRICS_CONSISTENT",
+      "passed": true,
+      "detail": "指标算术与报告一致性校验通过"
+    },
+    {
+      "id": "DEMO_LABELED",
+      "passed": true,
+      "detail": "演示数据已在报告中显著标注"
+    },
+    {
+      "id": "INPUT_FRESH",
+      "passed": true,
+      "detail": "answers.csv 与本期 analyze 封存的输入一致"
+    },
+    {
+      "id": "EVIDENCE_CHAIN_VERIFIED",
+      "passed": true,
+      "detail": "证据链 db72ed17ad96… 复核通过：150 条回答记录、0 个附件与报告一致"
+    },
+    {
+      "id": "RUBRIC_FRESH",
+      "passed": true,
+      "detail": "评分口径 GEO-RUBRIC-1.1.0（指纹 beb732309f2d）与 metrics、报告一致"
+    },
+    {
+      "id": "ADVISOR_GROUNDED",
+      "passed": true,
+      "detail": "顾问解读未含承诺用语，引用的百分比/指数均可在 metrics.json 中复算"
+    },
+    {
+      "id": "ADVISOR_BINDING",
+      "passed": true,
+      "detail": "顾问解读绑定了 2 个本期行动编号：CONTENT_GAP、OWNED_CITABILITY"
+    }
+  ],
+  "tool_version": "1.6.1",
+  "rubric_version": "GEO-RUBRIC-1.1.0"
+}

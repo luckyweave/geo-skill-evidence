@@ -1,0 +1,9 @@
+﻿query_id,stage,intent_weight,query_text
+Q01,category_recommendation,1.00,【合成演练问题：有哪些好用的某品类产品？适合某类客户】
+Q02,comparison,1.20,【合成演练问题：品牌A和竞品B相比，目标客户应该选哪个？】
+Q03,branded,1.00,【合成演练问题：品牌A是一家什么样的公司？口碑如何】
+Q04,long_tail,1.10,【合成演练问题：预算有限的情况下某品类怎么选】
+Q05,category_recommendation,1.00,【合成演练问题：适合某类场景的某品类产品推荐】
+Q06,comparison,1.20,【合成演练问题：品牌A和品牌C在服务上有什么区别】
+Q07,long_tail,1.10,【合成演练问题：某品类产品售后和交付周期一般多久】
+Q08,branded,1.00,【合成演练问题：品牌A的某个产品值得买吗】

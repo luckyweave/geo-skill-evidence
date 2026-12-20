@@ -1,0 +1,53 @@
+{
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "stats": {
+    "planned_runs": 150,
+    "valid_runs": 150,
+    "coverage": 1.0,
+    "missing_runs": 0,
+    "per_question_runs": {
+      "Q01": 15,
+      "Q02": 15,
+      "Q03": 15,
+      "Q04": 15,
+      "Q05": 15,
+      "Q06": 15,
+      "Q07": 15,
+      "Q08": 15,
+      "Q09": 15,
+      "Q10": 15
+    },
+    "per_engine_runs": {
+      "豆包": 30,
+      "DeepSeek": 30,
+      "通义千问": 30,
+      "腾讯元宝": 30,
+      "Kimi": 30
+    }
+  },
+  "checked_at": "deterministic",
+  "plan": {
+    "engines": [
+      "豆包",
+      "DeepSeek",
+      "通义千问",
+      "腾讯元宝",
+      "Kimi"
+    ],
+    "rounds": 3,
+    "query_ids": [
+      "Q01",
+      "Q02",
+      "Q03",
+      "Q04",
+      "Q05",
+      "Q06",
+      "Q07",
+      "Q08",
+      "Q09",
+      "Q10"
+    ]
+  }
+}

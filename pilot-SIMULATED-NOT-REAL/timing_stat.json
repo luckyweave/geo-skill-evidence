@@ -1,0 +1,132 @@
+{
+  "schema": "pilot-timing-stat-v1",
+  "source_csv": "D:/AgentData/workbuddy/spaces/geo-brand-visibility-audit/geo-ci-evidence/pilot-SIMULATED-NOT-REAL/计时记录表-合成数据.csv",
+  "row_count": 99,
+  "valid_rows": 98,
+  "failure_rows": 1,
+  "missing_time_rows": 1,
+  "quality": {
+    "mismatch_total": 116.0,
+    "source_misjudge_total": 45.0,
+    "failure_count": 1,
+    "missing_rate": 0.0101
+  },
+  "tool_time_by_method": {
+    "manual": {
+      "n": 35,
+      "median_sec": 92.0,
+      "p25_sec": 82.5,
+      "p75_sec": 98.0,
+      "mean_sec": 91.31,
+      "min_sec": 71.0,
+      "max_sec": 113.0,
+      "sample_flag": "OBSERVATION_ONLY",
+      "sample_note": "仅描述本次观察值，不外推到所有客户/平台"
+    },
+    "workbench": {
+      "n": 36,
+      "median_sec": 58.5,
+      "p25_sec": 50.75,
+      "p75_sec": 64.5,
+      "mean_sec": 58.19,
+      "min_sec": 43.0,
+      "max_sec": 79.0,
+      "sample_flag": "OBSERVATION_ONLY",
+      "sample_note": "仅描述本次观察值，不外推到所有客户/平台"
+    }
+  },
+  "platform_wait_median_by_method": {
+    "manual": {
+      "n": 48,
+      "median_sec": 129.5,
+      "p25_sec": 93.0,
+      "p75_sec": 145.25,
+      "mean_sec": 122.94,
+      "min_sec": 60.0,
+      "max_sec": 176.0,
+      "sample_flag": "OBSERVATION_ONLY",
+      "sample_note": "仅描述本次观察值，不外推到所有客户/平台"
+    },
+    "workbench": {
+      "n": 50,
+      "median_sec": 112.0,
+      "p25_sec": 78.0,
+      "p75_sec": 139.75,
+      "mean_sec": 114.2,
+      "min_sec": 62.0,
+      "max_sec": 180.0,
+      "sample_flag": "OBSERVATION_ONLY",
+      "sample_note": "仅描述本次观察值，不外推到所有客户/平台"
+    }
+  },
+  "slower_tasks_topN": [
+    {
+      "row_id": "T009",
+      "answer_id": "A0005",
+      "query_id": "Q01",
+      "engine": "DeepSeek",
+      "round": "2",
+      "method": "manual",
+      "tool_sec": 113.0
+    },
+    {
+      "row_id": "T020",
+      "answer_id": "A0011",
+      "query_id": "Q02",
+      "engine": "豆包",
+      "round": "2",
+      "method": "manual",
+      "tool_sec": 110.0
+    },
+    {
+      "row_id": "T059",
+      "answer_id": "A0041",
+      "query_id": "Q05",
+      "engine": "DeepSeek",
+      "round": "2",
+      "method": "manual",
+      "tool_sec": 107.0
+    },
+    {
+      "row_id": "T073",
+      "answer_id": "A0055",
+      "query_id": "Q07",
+      "engine": "豆包",
+      "round": "1",
+      "method": "manual",
+      "tool_sec": 106.0
+    },
+    {
+      "row_id": "T096",
+      "answer_id": "A0069",
+      "query_id": "Q08",
+      "engine": "DeepSeek",
+      "round": "3",
+      "method": "manual",
+      "tool_sec": 106.0
+    }
+  ],
+  "dual_pair_diff_manual_minus_workbench": {
+    "n": 26,
+    "median_sec": 33.5,
+    "p25_sec": 22.25,
+    "p75_sec": 40.0,
+    "mean_sec": 32.04,
+    "min_sec": 8.0,
+    "max_sec": 56.0,
+    "sample_flag": "OBSERVATION_ONLY",
+    "sample_note": "仅描述本次观察值，不外推到所有客户/平台"
+  },
+  "overall": {
+    "normal_delivery_tool_total_sec": 5291.0,
+    "dual_extra_tool_total_sec": 1892.0,
+    "platform_wait_total_sec": 11611.0,
+    "note": "双录额外时间与平台等待均不计入正常交付工具成本；本表只描述观察值，不外推、不宣称收益"
+  },
+  "claim_boundary": [
+    "仅本次单操作者试跑观察值，不代表所有客户/平台",
+    "未与熟练度、任务难度、平台波动做统计控制，不得据此宣称节省固定比例工时",
+    "若仅录入变快但复核/返工增加，须先改流程，不宣称收益",
+    "48 条 L1 快测独立，不与 72 条混算"
+  ]
+}

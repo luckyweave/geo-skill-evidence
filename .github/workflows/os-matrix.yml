@@ -14,10 +14,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, macos-latest, windows-latest]
         py: ['3.11', '3.13']
         exclude:
           - os: macos-latest
+            py: '3.11'
+          - os: windows-latest
             py: '3.11'
     steps:
       - uses: actions/checkout@v4
@@ -26,9 +28,10 @@ jobs:
           python-version: ${{ matrix.py }}
 
       - name: Environment fingerprint
+        shell: bash
         run: |
           python --version
-          uname -a
+          uname -a || echo "Windows runner"
           pwd
           echo "runner.os=${{ runner.os }}"
 
@@ -47,6 +50,9 @@ jobs:
       - name: 5. Full QA regression
         run: python skill/scripts/geo_audit.py qa
 
+      - name: 5b. Single-source number consistency (drift guard)
+        run: python skill/scripts/consistency_check.py --dir skill
+
       - name: 6. POSIX path - arbitrary cwd + Chinese output dir
         shell: bash
         run: |
@@ -57,18 +63,74 @@ jobs:
           test -f "$RUNNER_TEMP/geo-posix/交付/manifest-sha256.txt" && echo "POSIX+UTF8 path: OK"
 
       - name: 7. ASCII locale (POSIX C locale simulation)
+        if: runner.os != 'Windows'
         shell: bash
         env:
           PYTHONIOENCODING: ascii
         run: python skill/scripts/geo_audit.py selftest
 
-      - name: 8. Collect evidence
+      - name: 8. Package zip assertions (top-level unique / depth<=3 / no pyc / sha256)
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os, zipfile, hashlib, tempfile
+          src = "skill"
+          out = os.path.join(tempfile.gettempdir(), "geoskill-ci.zip")
+          files = []
+          for root, dirs, fs in os.walk(src):
+              dirs[:] = [d for d in dirs if d != "__pycache__"]
+              for f in fs:
+                  if f.endswith((".pyc", ".bak")): continue
+                  files.append(os.path.join(root, f))
+          files.sort()
+          with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+              for f in files:
+                  z.write(f, f.replace(os.sep, "/"))
+          names = zipfile.ZipFile(out).namelist()
+          assert all("\\" not in n for n in names), "backslash path in zip"
+          assert not any("__pycache__" in n or n.endswith(".pyc") for n in names), "pyc in zip"
+          assert max(n.count("/") for n in names) <= 3, "depth > 3"
+          top = set(n.split("/")[0] for n in names)
+          assert len(top) == 1, "top-level not unique: %s" % top
+          assert "skill/SKILL.md" in names, "SKILL.md missing"
+          sha = hashlib.sha256(open(out, "rb").read()).hexdigest()
+          print("ZIP OK: %d files, top=%s, sha256=%s" % (len(names), top, sha))
+          PY
+
+      - name: 9. Extract-and-rerun (clean install simulation)
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os, sys, zipfile, tempfile, subprocess, shutil
+          src = "skill"
+          out = os.path.join(tempfile.gettempdir(), "geoskill-extract.zip")
+          dst = tempfile.mkdtemp(prefix="geoskill-verify-")
+          files = []
+          for root, dirs, fs in os.walk(src):
+              dirs[:] = [d for d in dirs if d != "__pycache__"]
+              for f in fs:
+                  if f.endswith((".pyc", ".bak")): continue
+                  files.append(os.path.join(root, f))
+          with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+              for f in sorted(files): z.write(f, f.replace(os.sep, "/"))
+          zipfile.ZipFile(out).extractall(dst)
+          skill = os.path.join(dst, "skill")
+          for cmd in ("version", "selftest", "fixtures", "qa"):
+              r = subprocess.run([sys.executable, os.path.join(skill, "scripts", "geo_audit.py"), cmd],
+                                 capture_output=True, text=True)
+              print(cmd, "rc=", r.returncode)
+              assert r.returncode == 0, "%s failed: %s" % (cmd, r.stdout[-500:] + r.stderr[-500:])
+          shutil.rmtree(dst, ignore_errors=True)
+          print("EXTRACT RERUN OK")
+          PY
+
+      - name: 10. Collect evidence
         if: always()
         shell: bash
         run: |
           mkdir -p evidence
           {
-            echo "OS: $(uname -a)"
+            echo "OS: $(uname -a 2>/dev/null || echo Windows)"
             echo "Python: $(python --version 2>&1)"
             echo "Runner: ${{ runner.os }}"
             echo "Commit: $GITHUB_SHA"

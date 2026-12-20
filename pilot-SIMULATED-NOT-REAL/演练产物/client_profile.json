@@ -1,0 +1,63 @@
+{
+  "client_id": "qinglan-demo",
+  "is_demo": true,
+  "brand": {
+    "name": "青岚记账",
+    "aliases": [
+      "青岚",
+      "QingLan"
+    ],
+    "owned_domains": [
+      "qinglan.example",
+      "www.qinglan.example"
+    ],
+    "category": "小微企业记账报税软件",
+    "target_audience": "10人以下小微企业",
+    "description": "面向小微企业的云端记账与报税辅助工具（演示用虚构品牌）",
+    "language": "zh-CN"
+  },
+  "competitors": [
+    {
+      "name": "橙果记账",
+      "aliases": [
+        "橙果"
+      ],
+      "domains": [
+        "chengguo.example"
+      ]
+    },
+    {
+      "name": "云账通",
+      "aliases": [
+        "云账"
+      ],
+      "domains": [
+        "yunzhang.example"
+      ]
+    },
+    {
+      "name": "小账本",
+      "aliases": [
+        "小账本Pro"
+      ],
+      "domains": [
+        "xiaozhangben.example"
+      ]
+    }
+  ],
+  "engines": [
+    "豆包",
+    "DeepSeek",
+    "通义千问",
+    "腾讯元宝",
+    "Kimi"
+  ],
+  "plan": {
+    "question_count": 10,
+    "rounds": 3
+  },
+  "sampling": {
+    "method": "manual_public_ui",
+    "region": "中国大陆"
+  }
+}

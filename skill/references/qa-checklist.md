@@ -18,6 +18,7 @@
 | SK-10 | 不夸大能力 | 文档与 SKILL.md 不宣称自动抓取、不保证效果；演示数据显著标注；证据链边界写明 | 人工审阅 + QA 报告 |
 | SK-11 | 数据真实性 | 不含真实客户数据、密钥、硬编码内网地址或真实个人路径 | 校验器扫描 + 人工复核 |
 | SK-12 | 打包干净 | zip 无 .DS_Store / __MACOSX / __pycache__ 等杂质 | package_skill.py 自检 |
+| SK-13 | 错误可自愈 | 高频 E-* 错误（E-TIME / E-COVERAGE / E-DUP-ID / E-DUP-CELL / E-UNKNOWN-Q / E-UNKNOWN-ENGINE / E-ROUND / E-EMPTY-ANSWER / E-CAPTURE / E-PROFILE-* / E-CHAIN-* / E-PACK-* / E-WB-* 等）每条带非空 `fix` 建议；validation_report.json / import_report.json 每条 error/warning 有 fix 字段；退出码与错误码文本不变 | selftest `fix_for`/`attach_fixes` 断言；负向 fixtures 命中错误码时输出含 `fix:`。fix 映射表见 `scripts/geo_core.py` ERROR_FIXES，命令速查见 `references/cli-and-checks.md` |
 
 ## 2. 单份报告出厂 QA（`check` 命令 + 人工复核）
 

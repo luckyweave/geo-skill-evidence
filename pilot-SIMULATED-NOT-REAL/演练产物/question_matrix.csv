@@ -1,0 +1,11 @@
+query_id,stage,intent_weight,query_text,runs,brand_mention_runs,mention_rate,engines_mentioned,competitor_mention_runs,lost,weak,top_third_party_domains
+Q01,category_recommendation,1.0,有哪些好用的小微企业记账报税软件？适合10人以下小微企业的,15,8,0.5333,DeepSeek|Kimi|腾讯元宝|豆包,14,no,no,36kr.com(3)|xiaohongshu.com(3)|baijiahao.baidu.com(2)
+Q02,comparison,1.2,青岚记账和橙果记账相比，10人以下小微企业应该选哪个？,15,6,0.4000,DeepSeek|豆包|通义千问,15,no,no,zhihu.com(5)|sspai.com(3)|sohu.com(2)
+Q03,branded,0.9,青岚记账怎么样？主要适合哪些企业？,15,12,0.8000,DeepSeek|Kimi|腾讯元宝|豆包|通义千问,15,no,no,zhihu.com(6)|36kr.com(3)|baijiahao.baidu.com(3)
+Q04,alternatives,1.0,除了青岚记账，还有哪些小微企业记账报税软件值得考虑？,15,0,0.0000,,15,yes,no,zhihu.com(6)|g2.com(5)|36kr.com(3)
+Q05,use_case,1.1,10人以下小微企业第一次选小微企业记账报税软件，应该重点看什么？,15,3,0.2000,DeepSeek|豆包,15,no,yes,sohu.com(4)|baijiahao.baidu.com(3)|g2.com(3)
+Q06,pricing,1.2,小微企业记账报税软件一般怎么收费？大概多少钱？,15,7,0.4667,DeepSeek|腾讯元宝|豆包|通义千问,14,no,no,baijiahao.baidu.com(3)|g2.com(3)|zhihu.com(3)
+Q07,trust,1.0,小微企业记账报税软件靠谱吗？数据安全和售后有没有保障？,15,5,0.3333,DeepSeek|腾讯元宝|豆包|通义千问,15,no,yes,36kr.com(5)|zhihu.com(4)|sohu.com(3)
+Q08,category_recommendation,1.0,2026年10人以下小微企业常用的小微企业记账报税软件有哪些推荐？,15,0,0.0000,,15,yes,no,36kr.com(4)|zhihu.com(3)|baijiahao.baidu.com(2)
+Q09,comparison,1.2,青岚记账、云账通哪个更适合10人以下小微企业？,15,6,0.4000,DeepSeek|Kimi|腾讯元宝|豆包|通义千问,15,no,no,zhihu.com(6)|baijiahao.baidu.com(4)|xiaohongshu.com(3)
+Q10,implementation,0.8,小微企业记账报税软件怎么上手？从注册到正常使用需要多久？,15,7,0.4667,DeepSeek|豆包|通义千问,15,no,no,sohu.com(4)|g2.com(3)|sspai.com(3)

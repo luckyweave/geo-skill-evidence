@@ -1,0 +1,1064 @@
+{
+  "schema": "geo-audit-metrics/v1",
+  "tool_version": "1.6.1",
+  "meta": {
+    "skill_version": "1.6.1",
+    "rubric_version": "GEO-RUBRIC-1.1.0",
+    "rubric_sha256": "beb732309f2dbccc07a716d32b666042d0ad2b9cbb0c5697f11d7a20ca2dd7cf",
+    "rubric_snapshot_date": "2026-12-18",
+    "noise_band_z": 1.96,
+    "confidence_thresholds": {
+      "min_sample": 30,
+      "min_coverage": 0.6,
+      "medium_sample": 90,
+      "medium_coverage": 0.8,
+      "medium_high_sample": 150,
+      "low_engine_sample": 6
+    },
+    "coverage_gate": {
+      "hard_min": 0.6,
+      "warn_min": 0.9
+    },
+    "answers_sha256": "425e5529fd4383430c8aec0a31fbbb4dea2d3c2dcec378cd76a98fa08de1c60d"
+  },
+  "client_id": "qinglan-demo",
+  "brand": "青岚记账",
+  "is_demo": true,
+  "window": {
+    "start": "2026-12-10 09:30",
+    "end": "2026-12-10 13:45"
+  },
+  "sample": {
+    "valid_runs": 150,
+    "planned_runs": 150,
+    "coverage": 1.0,
+    "missing_runs": 0,
+    "query_count": 10,
+    "engine_count": 5,
+    "rounds": 3,
+    "engines": [
+      "豆包",
+      "DeepSeek",
+      "通义千问",
+      "腾讯元宝",
+      "Kimi"
+    ],
+    "confidence": "medium_high",
+    "confidence_label": "中高",
+    "min_detectable_diff_pp_mention": 10.9
+  },
+  "overall": {
+    "mention_rate": {
+      "numerator": 54,
+      "denominator": 150,
+      "value": 0.36,
+      "ci95": [
+        0.2876,
+        0.4394
+      ]
+    },
+    "first_mention_rate": {
+      "numerator": 39,
+      "denominator": 150,
+      "value": 0.26,
+      "ci95": [
+        0.1964,
+        0.3356
+      ]
+    },
+    "avg_position_when_mentioned": 1.35,
+    "tracked_entities": 4,
+    "owned_citation_rate": {
+      "numerator": 31,
+      "denominator": 150,
+      "value": 0.2067,
+      "ci95": [
+        0.1496,
+        0.2784
+      ]
+    },
+    "owned_citation_share": 0.1115,
+    "citation_data_coverage": 1.0,
+    "total_cited_urls": 278,
+    "owned_cited_urls": 31,
+    "share_of_voice": 0.1429,
+    "question_coverage": {
+      "covered_questions": 8,
+      "total_questions": 10,
+      "weighted_rate": 0.8077
+    },
+    "lost_questions": 2,
+    "lost_questions_with_competitor": 2,
+    "engine_breadth": {
+      "engines_mentioned": 5,
+      "engines_with_data": 5,
+      "rate": 1.0
+    },
+    "stability": {
+      "multi_round_cells": 50,
+      "unstable_cells": 24,
+      "consistency_rate": 0.52
+    }
+  },
+  "scores": {
+    "index": 47.0,
+    "grade": "D",
+    "confidence": "medium_high",
+    "confidence_label": "中高",
+    "weight_renormalized": false,
+    "weights_available_sum": 100,
+    "dimensions": [
+      {
+        "id": "D1",
+        "name": "品牌提及率",
+        "weight": 25,
+        "available": true,
+        "score": 36.0,
+        "evidence": "提及 54/150 条回答（36.0%）"
+      },
+      {
+        "id": "D2",
+        "name": "首提与位次",
+        "weight": 15,
+        "available": true,
+        "score": 57.2,
+        "evidence": "首提率 26.0%；被提及时平均位次 1.35 / 追踪 4 个品牌"
+      },
+      {
+        "id": "D3",
+        "name": "自有信源引用",
+        "weight": 15,
+        "available": true,
+        "score": 16.9,
+        "evidence": "引用数据覆盖 100.0%；含自有域名的回答 20.7%；自有 URL 占全部引用 11.2%（共 278 条 URL）"
+      },
+      {
+        "id": "D4",
+        "name": "竞品声量份额 SoV",
+        "weight": 15,
+        "available": true,
+        "score": 14.3,
+        "evidence": "品牌被提及 54 次 / 追踪品牌合计 378 次"
+      },
+      {
+        "id": "D5",
+        "name": "高意图问题覆盖",
+        "weight": 15,
+        "available": true,
+        "score": 80.8,
+        "evidence": "有提及的问题 8/10；按意图权重加权覆盖率 80.8%"
+      },
+      {
+        "id": "D6",
+        "name": "跨引擎覆盖",
+        "weight": 10,
+        "available": true,
+        "score": 100.0,
+        "evidence": "有提及的平台 5/5（豆包、DeepSeek、通义千问、腾讯元宝、Kimi）"
+      },
+      {
+        "id": "D7",
+        "name": "轮次稳定性",
+        "weight": 5,
+        "available": true,
+        "score": 52.0,
+        "evidence": "多轮单元格 50 个，其中提及状态不一致 24 个；一致率 52.0%"
+      }
+    ],
+    "note": "可见度指数是本技能内部的诊断指数（0-100），权重固定公开，用于同一客户跨期对比；不是任何 AI 平台的排名，也不预测流量或营收。样本不足或维度不可用时不出指数或按可用权重归一化。"
+  },
+  "per_engine": [
+    {
+      "engine": "豆包",
+      "runs": 30,
+      "mention_rate": {
+        "numerator": 16,
+        "denominator": 30,
+        "value": 0.5333,
+        "ci95": [
+          0.3614,
+          0.6977
+        ]
+      },
+      "first_mention_rate": {
+        "numerator": 13,
+        "denominator": 30,
+        "value": 0.4333,
+        "ci95": [
+          0.2738,
+          0.608
+        ]
+      },
+      "owned_citation_rate": {
+        "numerator": 10,
+        "denominator": 30,
+        "value": 0.3333,
+        "ci95": [
+          0.1923,
+          0.5122
+        ]
+      },
+      "avg_position": 1.38,
+      "sov": 0.2105,
+      "low_sample": false
+    },
+    {
+      "engine": "DeepSeek",
+      "runs": 30,
+      "mention_rate": {
+        "numerator": 14,
+        "denominator": 30,
+        "value": 0.4667,
+        "ci95": [
+          0.3023,
+          0.6386
+        ]
+      },
+      "first_mention_rate": {
+        "numerator": 7,
+        "denominator": 30,
+        "value": 0.2333,
+        "ci95": [
+          0.1179,
+          0.4093
+        ]
+      },
+      "owned_citation_rate": {
+        "numerator": 6,
+        "denominator": 30,
+        "value": 0.2,
+        "ci95": [
+          0.095,
+          0.3731
+        ]
+      },
+      "avg_position": 1.5,
+      "sov": 0.1842,
+      "low_sample": false
+    },
+    {
+      "engine": "通义千问",
+      "runs": 30,
+      "mention_rate": {
+        "numerator": 11,
+        "denominator": 30,
+        "value": 0.3667,
+        "ci95": [
+          0.2187,
+          0.5449
+        ]
+      },
+      "first_mention_rate": {
+        "numerator": 8,
+        "denominator": 30,
+        "value": 0.2667,
+        "ci95": [
+          0.1418,
+          0.4445
+        ]
+      },
+      "owned_citation_rate": {
+        "numerator": 7,
+        "denominator": 30,
+        "value": 0.2333,
+        "ci95": [
+          0.1179,
+          0.4093
+        ]
+      },
+      "avg_position": 1.36,
+      "sov": 0.141,
+      "low_sample": false
+    },
+    {
+      "engine": "腾讯元宝",
+      "runs": 30,
+      "mention_rate": {
+        "numerator": 9,
+        "denominator": 30,
+        "value": 0.3,
+        "ci95": [
+          0.1666,
+          0.4788
+        ]
+      },
+      "first_mention_rate": {
+        "numerator": 7,
+        "denominator": 30,
+        "value": 0.2333,
+        "ci95": [
+          0.1179,
+          0.4093
+        ]
+      },
+      "owned_citation_rate": {
+        "numerator": 6,
+        "denominator": 30,
+        "value": 0.2,
+        "ci95": [
+          0.095,
+          0.3731
+        ]
+      },
+      "avg_position": 1.22,
+      "sov": 0.1216,
+      "low_sample": false
+    },
+    {
+      "engine": "Kimi",
+      "runs": 30,
+      "mention_rate": {
+        "numerator": 4,
+        "denominator": 30,
+        "value": 0.1333,
+        "ci95": [
+          0.0531,
+          0.2968
+        ]
+      },
+      "first_mention_rate": {
+        "numerator": 4,
+        "denominator": 30,
+        "value": 0.1333,
+        "ci95": [
+          0.0531,
+          0.2968
+        ]
+      },
+      "owned_citation_rate": {
+        "numerator": 2,
+        "denominator": 30,
+        "value": 0.0667,
+        "ci95": [
+          0.0185,
+          0.2132
+        ]
+      },
+      "avg_position": 1.0,
+      "sov": 0.0541,
+      "low_sample": false
+    }
+  ],
+  "per_stage": [
+    {
+      "stage": "category_recommendation",
+      "label": "品类推荐",
+      "questions": 2,
+      "runs": 30,
+      "mention_runs": 8,
+      "mention_rate": {
+        "numerator": 8,
+        "denominator": 30,
+        "value": 0.2667,
+        "ci95": [
+          0.1418,
+          0.4445
+        ]
+      },
+      "covered_questions": 1
+    },
+    {
+      "stage": "comparison",
+      "label": "竞品对比",
+      "questions": 2,
+      "runs": 30,
+      "mention_runs": 12,
+      "mention_rate": {
+        "numerator": 12,
+        "denominator": 30,
+        "value": 0.4,
+        "ci95": [
+          0.2459,
+          0.5768
+        ]
+      },
+      "covered_questions": 2
+    },
+    {
+      "stage": "branded",
+      "label": "品牌核实",
+      "questions": 1,
+      "runs": 15,
+      "mention_runs": 12,
+      "mention_rate": {
+        "numerator": 12,
+        "denominator": 15,
+        "value": 0.8,
+        "ci95": [
+          0.5481,
+          0.9295
+        ]
+      },
+      "covered_questions": 1
+    },
+    {
+      "stage": "alternatives",
+      "label": "替代方案",
+      "questions": 1,
+      "runs": 15,
+      "mention_runs": 0,
+      "mention_rate": {
+        "numerator": 0,
+        "denominator": 15,
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.2039
+        ]
+      },
+      "covered_questions": 0
+    },
+    {
+      "stage": "use_case",
+      "label": "场景选型",
+      "questions": 1,
+      "runs": 15,
+      "mention_runs": 3,
+      "mention_rate": {
+        "numerator": 3,
+        "denominator": 15,
+        "value": 0.2,
+        "ci95": [
+          0.0705,
+          0.4519
+        ]
+      },
+      "covered_questions": 1
+    },
+    {
+      "stage": "pricing",
+      "label": "价格决策",
+      "questions": 1,
+      "runs": 15,
+      "mention_runs": 7,
+      "mention_rate": {
+        "numerator": 7,
+        "denominator": 15,
+        "value": 0.4667,
+        "ci95": [
+          0.2481,
+          0.6988
+        ]
+      },
+      "covered_questions": 1
+    },
+    {
+      "stage": "trust",
+      "label": "信任与风险",
+      "questions": 1,
+      "runs": 15,
+      "mention_runs": 5,
+      "mention_rate": {
+        "numerator": 5,
+        "denominator": 15,
+        "value": 0.3333,
+        "ci95": [
+          0.1518,
+          0.5829
+        ]
+      },
+      "covered_questions": 1
+    },
+    {
+      "stage": "implementation",
+      "label": "上手落地",
+      "questions": 1,
+      "runs": 15,
+      "mention_runs": 7,
+      "mention_rate": {
+        "numerator": 7,
+        "denominator": 15,
+        "value": 0.4667,
+        "ci95": [
+          0.2481,
+          0.6988
+        ]
+      },
+      "covered_questions": 1
+    }
+  ],
+  "competitors": [
+    {
+      "name": "橙果记账",
+      "mention_runs": 121,
+      "mention_rate": {
+        "numerator": 121,
+        "denominator": 150,
+        "value": 0.8067,
+        "ci95": [
+          0.7361,
+          0.8619
+        ]
+      },
+      "sov": 0.3201
+    },
+    {
+      "name": "云账通",
+      "mention_runs": 107,
+      "mention_rate": {
+        "numerator": 107,
+        "denominator": 150,
+        "value": 0.7133,
+        "ci95": [
+          0.6363,
+          0.7797
+        ]
+      },
+      "sov": 0.2831
+    },
+    {
+      "name": "小账本",
+      "mention_runs": 96,
+      "mention_rate": {
+        "numerator": 96,
+        "denominator": 150,
+        "value": 0.64,
+        "ci95": [
+          0.5606,
+          0.7124
+        ]
+      },
+      "sov": 0.254
+    }
+  ],
+  "citations": {
+    "by_category": [
+      {
+        "category": "media",
+        "label": "行业媒体",
+        "urls": 92,
+        "share": 0.3309
+      },
+      {
+        "category": "competitor",
+        "label": "竞品自有",
+        "urls": 70,
+        "share": 0.2518
+      },
+      {
+        "category": "ugc",
+        "label": "社区/UGC",
+        "urls": 61,
+        "share": 0.2194
+      },
+      {
+        "category": "own",
+        "label": "品牌自有",
+        "urls": 31,
+        "share": 0.1115
+      },
+      {
+        "category": "review",
+        "label": "评测/目录",
+        "urls": 24,
+        "share": 0.0863
+      }
+    ],
+    "top_domains": [
+      {
+        "domain": "chengguo.example",
+        "count": 56,
+        "category": "competitor",
+        "share": 0.2014,
+        "label": "竞品自有"
+      },
+      {
+        "domain": "zhihu.com",
+        "count": 41,
+        "category": "ugc",
+        "share": 0.1475,
+        "label": "社区/UGC"
+      },
+      {
+        "domain": "qinglan.example",
+        "count": 31,
+        "category": "own",
+        "share": 0.1115,
+        "label": "品牌自有"
+      },
+      {
+        "domain": "36kr.com",
+        "count": 26,
+        "category": "media",
+        "share": 0.0935,
+        "label": "行业媒体"
+      },
+      {
+        "domain": "baijiahao.baidu.com",
+        "count": 24,
+        "category": "media",
+        "share": 0.0863,
+        "label": "行业媒体"
+      },
+      {
+        "domain": "g2.com",
+        "count": 24,
+        "category": "review",
+        "share": 0.0863,
+        "label": "评测/目录"
+      },
+      {
+        "domain": "sohu.com",
+        "count": 21,
+        "category": "media",
+        "share": 0.0755,
+        "label": "行业媒体"
+      },
+      {
+        "domain": "sspai.com",
+        "count": 21,
+        "category": "media",
+        "share": 0.0755,
+        "label": "行业媒体"
+      },
+      {
+        "domain": "xiaohongshu.com",
+        "count": 20,
+        "category": "ugc",
+        "share": 0.0719,
+        "label": "社区/UGC"
+      },
+      {
+        "domain": "yunzhang.example",
+        "count": 11,
+        "category": "competitor",
+        "share": 0.0396,
+        "label": "竞品自有"
+      },
+      {
+        "domain": "xiaozhangben.example",
+        "count": 3,
+        "category": "competitor",
+        "share": 0.0108,
+        "label": "竞品自有"
+      }
+    ],
+    "total_urls": 278
+  },
+  "questions": [
+    {
+      "query_id": "Q01",
+      "stage": "category_recommendation",
+      "stage_label": "品类推荐",
+      "intent_weight": 1.0,
+      "query_text": "有哪些好用的小微企业记账报税软件？适合10人以下小微企业的",
+      "runs": 15,
+      "brand_mention_runs": 8,
+      "mention_rate": {
+        "numerator": 8,
+        "denominator": 15,
+        "value": 0.5333,
+        "ci95": [
+          0.3012,
+          0.7519
+        ]
+      },
+      "engines_mentioned": [
+        "DeepSeek",
+        "Kimi",
+        "腾讯元宝",
+        "豆包"
+      ],
+      "competitor_mention_runs": 14,
+      "lost": false,
+      "weak": false,
+      "top_third_party_domains": [
+        {
+          "domain": "36kr.com",
+          "count": 3
+        },
+        {
+          "domain": "xiaohongshu.com",
+          "count": 3
+        },
+        {
+          "domain": "baijiahao.baidu.com",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "query_id": "Q02",
+      "stage": "comparison",
+      "stage_label": "竞品对比",
+      "intent_weight": 1.2,
+      "query_text": "青岚记账和橙果记账相比，10人以下小微企业应该选哪个？",
+      "runs": 15,
+      "brand_mention_runs": 6,
+      "mention_rate": {
+        "numerator": 6,
+        "denominator": 15,
+        "value": 0.4,
+        "ci95": [
+          0.1982,
+          0.6425
+        ]
+      },
+      "engines_mentioned": [
+        "DeepSeek",
+        "豆包",
+        "通义千问"
+      ],
+      "competitor_mention_runs": 15,
+      "lost": false,
+      "weak": false,
+      "top_third_party_domains": [
+        {
+          "domain": "zhihu.com",
+          "count": 5
+        },
+        {
+          "domain": "sspai.com",
+          "count": 3
+        },
+        {
+          "domain": "sohu.com",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "query_id": "Q03",
+      "stage": "branded",
+      "stage_label": "品牌核实",
+      "intent_weight": 0.9,
+      "query_text": "青岚记账怎么样？主要适合哪些企业？",
+      "runs": 15,
+      "brand_mention_runs": 12,
+      "mention_rate": {
+        "numerator": 12,
+        "denominator": 15,
+        "value": 0.8,
+        "ci95": [
+          0.5481,
+          0.9295
+        ]
+      },
+      "engines_mentioned": [
+        "DeepSeek",
+        "Kimi",
+        "腾讯元宝",
+        "豆包",
+        "通义千问"
+      ],
+      "competitor_mention_runs": 15,
+      "lost": false,
+      "weak": false,
+      "top_third_party_domains": [
+        {
+          "domain": "zhihu.com",
+          "count": 6
+        },
+        {
+          "domain": "36kr.com",
+          "count": 3
+        },
+        {
+          "domain": "baijiahao.baidu.com",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "query_id": "Q04",
+      "stage": "alternatives",
+      "stage_label": "替代方案",
+      "intent_weight": 1.0,
+      "query_text": "除了青岚记账，还有哪些小微企业记账报税软件值得考虑？",
+      "runs": 15,
+      "brand_mention_runs": 0,
+      "mention_rate": {
+        "numerator": 0,
+        "denominator": 15,
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.2039
+        ]
+      },
+      "engines_mentioned": [],
+      "competitor_mention_runs": 15,
+      "lost": true,
+      "weak": false,
+      "top_third_party_domains": [
+        {
+          "domain": "zhihu.com",
+          "count": 6
+        },
+        {
+          "domain": "g2.com",
+          "count": 5
+        },
+        {
+          "domain": "36kr.com",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "query_id": "Q05",
+      "stage": "use_case",
+      "stage_label": "场景选型",
+      "intent_weight": 1.1,
+      "query_text": "10人以下小微企业第一次选小微企业记账报税软件，应该重点看什么？",
+      "runs": 15,
+      "brand_mention_runs": 3,
+      "mention_rate": {
+        "numerator": 3,
+        "denominator": 15,
+        "value": 0.2,
+        "ci95": [
+          0.0705,
+          0.4519
+        ]
+      },
+      "engines_mentioned": [
+        "DeepSeek",
+        "豆包"
+      ],
+      "competitor_mention_runs": 15,
+      "lost": false,
+      "weak": true,
+      "top_third_party_domains": [
+        {
+          "domain": "sohu.com",
+          "count": 4
+        },
+        {
+          "domain": "baijiahao.baidu.com",
+          "count": 3
+        },
+        {
+          "domain": "g2.com",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "query_id": "Q06",
+      "stage": "pricing",
+      "stage_label": "价格决策",
+      "intent_weight": 1.2,
+      "query_text": "小微企业记账报税软件一般怎么收费？大概多少钱？",
+      "runs": 15,
+      "brand_mention_runs": 7,
+      "mention_rate": {
+        "numerator": 7,
+        "denominator": 15,
+        "value": 0.4667,
+        "ci95": [
+          0.2481,
+          0.6988
+        ]
+      },
+      "engines_mentioned": [
+        "DeepSeek",
+        "腾讯元宝",
+        "豆包",
+        "通义千问"
+      ],
+      "competitor_mention_runs": 14,
+      "lost": false,
+      "weak": false,
+      "top_third_party_domains": [
+        {
+          "domain": "baijiahao.baidu.com",
+          "count": 3
+        },
+        {
+          "domain": "g2.com",
+          "count": 3
+        },
+        {
+          "domain": "zhihu.com",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "query_id": "Q07",
+      "stage": "trust",
+      "stage_label": "信任与风险",
+      "intent_weight": 1.0,
+      "query_text": "小微企业记账报税软件靠谱吗？数据安全和售后有没有保障？",
+      "runs": 15,
+      "brand_mention_runs": 5,
+      "mention_rate": {
+        "numerator": 5,
+        "denominator": 15,
+        "value": 0.3333,
+        "ci95": [
+          0.1518,
+          0.5829
+        ]
+      },
+      "engines_mentioned": [
+        "DeepSeek",
+        "腾讯元宝",
+        "豆包",
+        "通义千问"
+      ],
+      "competitor_mention_runs": 15,
+      "lost": false,
+      "weak": true,
+      "top_third_party_domains": [
+        {
+          "domain": "36kr.com",
+          "count": 5
+        },
+        {
+          "domain": "zhihu.com",
+          "count": 4
+        },
+        {
+          "domain": "sohu.com",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "query_id": "Q08",
+      "stage": "category_recommendation",
+      "stage_label": "品类推荐",
+      "intent_weight": 1.0,
+      "query_text": "2026年10人以下小微企业常用的小微企业记账报税软件有哪些推荐？",
+      "runs": 15,
+      "brand_mention_runs": 0,
+      "mention_rate": {
+        "numerator": 0,
+        "denominator": 15,
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.2039
+        ]
+      },
+      "engines_mentioned": [],
+      "competitor_mention_runs": 15,
+      "lost": true,
+      "weak": false,
+      "top_third_party_domains": [
+        {
+          "domain": "36kr.com",
+          "count": 4
+        },
+        {
+          "domain": "zhihu.com",
+          "count": 3
+        },
+        {
+          "domain": "baijiahao.baidu.com",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "query_id": "Q09",
+      "stage": "comparison",
+      "stage_label": "竞品对比",
+      "intent_weight": 1.2,
+      "query_text": "青岚记账、云账通哪个更适合10人以下小微企业？",
+      "runs": 15,
+      "brand_mention_runs": 6,
+      "mention_rate": {
+        "numerator": 6,
+        "denominator": 15,
+        "value": 0.4,
+        "ci95": [
+          0.1982,
+          0.6425
+        ]
+      },
+      "engines_mentioned": [
+        "DeepSeek",
+        "Kimi",
+        "腾讯元宝",
+        "豆包",
+        "通义千问"
+      ],
+      "competitor_mention_runs": 15,
+      "lost": false,
+      "weak": false,
+      "top_third_party_domains": [
+        {
+          "domain": "zhihu.com",
+          "count": 6
+        },
+        {
+          "domain": "baijiahao.baidu.com",
+          "count": 4
+        },
+        {
+          "domain": "xiaohongshu.com",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "query_id": "Q10",
+      "stage": "implementation",
+      "stage_label": "上手落地",
+      "intent_weight": 0.8,
+      "query_text": "小微企业记账报税软件怎么上手？从注册到正常使用需要多久？",
+      "runs": 15,
+      "brand_mention_runs": 7,
+      "mention_rate": {
+        "numerator": 7,
+        "denominator": 15,
+        "value": 0.4667,
+        "ci95": [
+          0.2481,
+          0.6988
+        ]
+      },
+      "engines_mentioned": [
+        "DeepSeek",
+        "豆包",
+        "通义千问"
+      ],
+      "competitor_mention_runs": 15,
+      "lost": false,
+      "weak": false,
+      "top_third_party_domains": [
+        {
+          "domain": "sohu.com",
+          "count": 4
+        },
+        {
+          "domain": "g2.com",
+          "count": 3
+        },
+        {
+          "domain": "sspai.com",
+          "count": 3
+        }
+      ]
+    }
+  ],
+  "tone": {
+    "available": true,
+    "labeled_runs": 54,
+    "counts": {
+      "positive": 15,
+      "neutral": 24,
+      "mixed": 10,
+      "negative": 5
+    },
+    "shares": {
+      "positive": 0.2778,
+      "neutral": 0.4444,
+      "mixed": 0.1852,
+      "negative": 0.0926
+    }
+  },
+  "site_readiness": {
+    "available": false
+  },
+  "entity_counts": {
+    "brand": 54,
+    "橙果记账": 121,
+    "云账通": 107,
+    "小账本": 96
+  },
+  "warnings": []
+}

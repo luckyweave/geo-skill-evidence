@@ -652,9 +652,12 @@ def cmd_export_workbench(args):
     if not rows:
         fail("E-WB-ZERO", "零条有效回答，不导出（不覆盖原 answers.csv）")
     if report["errors"]:
+        attach_fixes(report)
         write_json(report_path, report)
         print("EXPORT-WORKBENCH FAILED: %d errors（原 answers.csv 未改动）" % len(report["errors"]))
-        for e in report["errors"][:20]: print("  ERROR [%s] %s" % (e["code"], e["message"]))
+        for e in report["errors"][:20]:
+            print("  ERROR [%s] %s" % (e["code"], e["message"]))
+            print("        fix: %s" % e.get("fix", fix_for(e["code"])))
         return 1
 
     # 4) 原子替换：先写同目录临时文件，全部成功后 os.replace
@@ -694,6 +697,7 @@ def cmd_validate(args):
         report["ok"] = False
     for w in p_warns:
         report["warnings"].append({"code": "W-PROFILE", "message": w})
+    attach_fixes(report)
     write_json(outdir / "validation_report.json", report)
     st = report["stats"]
     print("VALIDATE %s: %d errors, %d warnings | valid %d / planned %d (coverage %.1f%%)" % (
@@ -701,6 +705,7 @@ def cmd_validate(args):
         st.get("valid_runs", 0), st.get("planned_runs", 0), st.get("coverage", 0) * 100))
     for e in report["errors"][:20]:
         print("  ERROR [%s] %s" % (e["code"], e["message"]))
+        print("        fix: %s" % e.get("fix", fix_for(e["code"])))
     for w in report["warnings"][:10]:
         print("  WARN  [%s] %s" % (w["code"], w["message"]))
     return 0 if report["ok"] else 1
@@ -1964,11 +1969,23 @@ def cmd_selftest(args=None):
             expect("window.WorkbenchCore" in wh and 'id="taskSnapshot"' in wh, "workbench HTML missing core/snapshot")
         finally:
             shutil.rmtree(probe, ignore_errors=True)
+    # G-T03: every high-frequency E-* error must carry a non-empty fix hint
+    _fix_codes = ["E-TIME", "E-COVERAGE", "E-DUP-ID", "E-DUP-CELL", "E-UNKNOWN-Q",
+                  "E-UNKNOWN-ENGINE", "E-ROUND", "E-EMPTY-ANSWER", "E-CAPTURE",
+                  "E-PROFILE-PLACEHOLDER", "E-CHAIN-MISMATCH", "E-PACK-INPUT"]
+    for _fc in _fix_codes:
+        expect(bool(fix_for(_fc)), "fix hint empty for %s" % _fc)
+    expect("+08:00" in fix_for("E-TIME"), "E-TIME fix missing timezone example")
+    expect(all(ERROR_FIXES[k] for k in ERROR_FIXES), "ERROR_FIXES has empty value")
+    _probe_report = {"errors": [{"code": "E-TIME", "message": "x"}], "warnings": [{"code": "W-COVERAGE", "message": "y"}]}
+    attach_fixes(_probe_report)
+    expect(bool(_probe_report["errors"][0].get("fix")), "attach_fixes did not add error fix")
+    expect(bool(_probe_report["warnings"][0].get("fix")), "attach_fixes did not add warning fix")
     if errors:
         for e in errors:
             print("FAIL:", e)
         return 1
-    print("geo_audit selftest: PASS (matching, CI, domain classes, rubric, evidence chain seal/verify/tamper, 150-run demo pipeline, idempotence, negative validation, QA gate, pack determinism, v1.2.0 report extensions, v1.3.0 radar/QA gates, v1.4.0 content/baseline/compare, v1.5.0 cross-platform paths, v1.6.0 workbench template/fnv cross-language)")
+    print("geo_audit selftest: PASS (matching, CI, domain classes, rubric, evidence chain seal/verify/tamper, 150-run demo pipeline, idempotence, negative validation, QA gate, pack determinism, v1.2.0 report extensions, v1.3.0 radar/QA gates, v1.4.0 content/baseline/compare, v1.5.0 cross-platform paths, v1.6.0 workbench template/fnv cross-language, v1.8.0 error fix hints)")
     return 0
 
 
