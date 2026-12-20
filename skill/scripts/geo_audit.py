@@ -683,6 +683,99 @@ def cmd_export_workbench(args):
     return 0
 
 
+def cmd_report_issue(args):
+    """G-T11: emit a sanitized feedback template (no credentials, no raw client data)."""
+    from datetime import datetime, timezone
+    code = getattr(args, "code", "") or ""
+    desc = getattr(args, "describe", "") or ""
+    out = Path(args.out) if getattr(args, "out", None) else Path("issue-report.md")
+    tmpl = """# 问题反馈（GEO skill）
+
+- 技能版本：{version}
+- 评分口径：{rubric}（{rv}）
+- 错误码：{code}
+- 发生命令/场景：{desc}
+- 复现步骤：
+  1. 
+  2. 
+- 期望行为：
+- 实际行为：
+
+## 隐私边界（提交前自查）
+- 已删除：账号、API Key、后台路径、客户真名、未公开财务数据、截图中的个人信息。
+- 证据链/哈希可附，但不要附 raw answers.csv 中的敏感字段。
+
+生成时间：{ts}（UTC）
+""".format(version=VERSION, rubric=RUBRIC_VERSION, rv=RUBRIC_SHORT,
+           code=code or "（未填）", desc=desc or "（未填）",
+           ts=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    out.write_text(tmpl, encoding="utf-8")
+    print("ISSUE TEMPLATE:", out, "（提交前按隐私边界自查；不含任何凭据）")
+    return 0
+
+
+def cmd_preview(args):
+    """G-T08: print a normalized pre-flight summary after plan, before sampling/validate.
+
+    Non-interactive by design: emits a human-readable summary plus a machine-readable
+    preview.json. The caller (operator or model) confirms before proceeding; use the
+    separate `--yes` flag only as a documented "user already confirmed" marker stored
+    in preview.json. Does not block stdin, so QA/demo/fixtures stay unattended.
+    """
+    outdir = Path(args.dir)
+    plan_path = outdir / "plan.json"
+    if not plan_path.exists():
+        print("ERROR [E-PREVIEW-INPUT] 找不到 plan.json；请先运行 plan", file=sys.stderr)
+        return 1
+    plan = read_json(plan_path)
+    profile_path = Path(args.profile) if args.profile else outdir / "client_profile.json"
+    profile = read_json(profile_path) if profile_path.exists() else {}
+    comps = [c.get("name") for c in (profile.get("competitors") or []) if isinstance(c, dict) and c.get("name")]
+    # answered cells from answers.csv if present
+    answered = 0
+    missing = 0
+    answers_path = outdir / "answers.csv"
+    seen = set()
+    planned = set()
+    for qid in plan.get("query_ids") or []:
+        for eng in plan.get("engines") or []:
+            for rnd in range(1, int(plan.get("rounds") or 0) + 1):
+                planned.add((qid, eng, rnd))
+    if answers_path.exists():
+        fields, rows = read_csv(answers_path)
+        for row in rows:
+            key = (row.get("query_id"), row.get("engine"), row.get("round"))
+            if key in planned and key not in seen and str(row.get("answer_text") or "").strip():
+                seen.add(key)
+        answered = len(seen)
+    missing = len(planned) - answered
+    summary = {
+        "client_id": plan.get("client_id"),
+        "brand": plan.get("brand"),
+        "competitors": comps,
+        "engines": plan.get("engines"),
+        "question_count": plan.get("question_count"),
+        "rounds": plan.get("rounds"),
+        "planned_runs": plan.get("planned_runs"),
+        "answered_runs": answered,
+        "missing_runs": missing,
+        "sampling_method": plan.get("sampling_method"),
+        "user_confirmed": bool(getattr(args, "yes", False)),
+        "note": "确认后方可进入采样/校验；脚本不自动抓取，plan 后输出到本文件供核对。",
+    }
+    attach_fixes(summary)
+    write_json(outdir / "preview.json", summary)
+    print("PREVIEW %s · %s" % (summary["client_id"], summary["brand"]))
+    print("  竞品: %s" % (", ".join(comps) if comps else "（未填）"))
+    print("  平台: %s" % ", ".join(plan.get("engines") or []))
+    print("  问题数: %s × 轮次: %s = 计划 %s 条" % (summary["question_count"], summary["rounds"], summary["planned_runs"]))
+    print("  已填: %d / 缺失: %d" % (answered, missing))
+    print("  采样方式: %s" % summary["sampling_method"])
+    print("  user_confirmed: %s（--yes 仅作标记，不代替人工核对）" % summary["user_confirmed"])
+    print("  明细见 preview.json；确认无误后再运行 validate / analyze。")
+    return 0
+
+
 def cmd_validate(args):
     outdir = Path(args.dir)
     profile_path = Path(args.profile) if args.profile else outdir / "client_profile.json"
@@ -2822,6 +2915,14 @@ def build_parser():
     p_plan.add_argument("--dir", required=True, help="客户工作目录（含 client_profile.json）")
     p_plan.add_argument("--profile", default=None, help="客户档案路径（默认 <dir>/client_profile.json）")
     p_plan.add_argument("--questions", default=None, help="自定义问题集 JSON（可选）")
+    p_prev = sub.add_parser("preview", help="plan 后输出归一化确认摘要（品牌/竞品/平台/问题数/样本量/已填缺失），确认后再采样")
+    p_prev.add_argument("--dir", required=True, help="客户工作目录（含 plan.json）")
+    p_prev.add_argument("--profile", default=None, help="客户档案路径（默认 <dir>/client_profile.json）")
+    p_prev.add_argument("--yes", action="store_true", help="在 preview.json 标记用户已确认（仅标记，不代替人工核对）")
+    p_ri = sub.add_parser("report-issue", help="生成脱敏问题反馈模板（含版本/错误码，不含凭据）")
+    p_ri.add_argument("--code", default=None, help="可选：错误码，如 E-TIME")
+    p_ri.add_argument("--describe", default=None, help="可选：发生命令或场景描述")
+    p_ri.add_argument("--out", default=None, help="输出路径（默认 ./issue-report.md）")
     p_ew = sub.add_parser("export-workbench", help="把工作台状态 JSON 转成标准十列 answers.csv（带校验报告，失败保留原 CSV）")
     p_ew.add_argument("--state", required=True, help="工作台导出的状态 JSON 路径")
     p_ew.add_argument("--dir", required=True, help="客户工作目录（含 plan.json/questions.csv，用于绑定比对）")
@@ -2837,10 +2938,11 @@ def build_parser():
             p.add_argument("--tone-labels", default=None)
     p_ver = sub.add_parser("verify", help="独立复核证据链（逐条 sha256 + chain_digest）并写 verify_result.json")
     p_ver.add_argument("--dir", required=True)
-    p_rep = sub.add_parser("report", help="生成 report.html 与 report.md")
+    p_rep = sub.add_parser("report", help="生成 report.html 与 report.md（--lang en 额外生成英文摘要 report.en.md）")
     p_rep.add_argument("--dir", required=True)
     p_rep.add_argument("--profile", default=None)
     p_rep.add_argument("--advisor-notes", default=None)
+    p_rep.add_argument("--lang", choices=["zh", "en", "both"], default="zh", help="报告语言：zh 中文（默认）/ en 英文摘要 / both 两者")
     p_run = sub.add_parser("run", help="依次执行 validate -> analyze -> verify -> report -> check")
     p_run.add_argument("--dir", required=True)
     p_run.add_argument("--profile", default=None)
@@ -2886,6 +2988,10 @@ def main(argv=None):
     try:
         if args.cmd == "plan":
             return cmd_plan(args)
+        if args.cmd == "preview":
+            return cmd_preview(args)
+        if args.cmd == "report-issue":
+            return cmd_report_issue(args)
         if args.cmd == "export-workbench":
             return cmd_export_workbench(args)
         if args.cmd == "validate":

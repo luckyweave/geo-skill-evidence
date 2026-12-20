@@ -744,6 +744,113 @@ def build_html_report(profile, m, actions, qm, validation, advisor_text, chain_i
     return "\n".join(H)
 
 
+def build_en_report(profile, m, actions, chain_info=None):
+    """G-T10: English executive report (Markdown). All numbers come from metrics.json.
+
+    This is a faithful English rendering of the core findings, metrics table,
+    dimension scores, action plan and evidence-chain boundary. The full Chinese
+    report (report.html/md/print) remains the canonical deliverable; --lang en
+    produces an additional report.en.md without changing any numeric口径.
+    """
+    DIM_EN = {
+        "D1": "Brand mention rate", "D2": "First mention & position",
+        "D3": "Owned-source citation", "D4": "Competitor share of voice",
+        "D5": "High-intent question coverage", "D6": "Cross-engine coverage",
+        "D7": "Round-to-round stability",
+    }
+    sc, ov, smp = m["scores"], m["overall"], m["sample"]
+    def en_rate(obj):
+        if not isinstance(obj, dict) or obj.get("value") is None:
+            return "—"
+        ci = obj.get("ci95") or [None, None]
+        return "%s (95%% CI %s–%s, n=%s)" % (
+            pct_str(obj["value"]), pct_str(ci[0]), pct_str(ci[1]), obj.get("denominator", "?"))
+    tier_en = {"低（探索版）": "Low (exploratory)", "中": "Medium", "中高": "Medium-high",
+               "高": "High", "N/A": "N/A"}.get(str(smp.get("confidence_label")), str(smp.get("confidence_label")))
+    L = []
+    L.append("# %s · AI Visibility (GEO) Audit Report" % m["brand"])
+    L.append("")
+    L.append("- Sampling window: %s ~ %s" % (m["window"]["start"], m["window"]["end"]))
+    L.append("- Valid samples: %d / %d (coverage %s); %d questions × %d engines × %d rounds" % (
+        smp["valid_runs"], smp["planned_runs"], pct_str(smp["coverage"]),
+        smp["query_count"], smp["engine_count"], smp["rounds"]))
+    L.append("- Coverage tier: %s (not a statistical confidence level); engines: %s" % (
+        tier_en, ", ".join(smp["engines"])))
+    if m.get("is_demo"):
+        L.append("- **SYNTHETIC DEMO DATA (NOT REAL SAMPLING)**: generated from scripted answers solely to demonstrate format and workflow; no real brand or real AI answers are represented.")
+    L.append("- Tool: geo-brand-visibility-audit v%s; rubric: %s (snapshot %s, fingerprint %s)" % (
+        VERSION, RUBRIC_VERSION, RUBRIC_SNAPSHOT, RUBRIC_SHORT))
+    if chain_info and chain_info.get("digest"):
+        L.append("- Evidence chain: %s… (%s; %d answer entries, %d artifacts)" % (
+            chain_info["digest"][:12], "verified" if chain_info.get("verified") else "NOT verified",
+            chain_info.get("entries", 0), chain_info.get("artifacts", 0)))
+    L.append("")
+    L.append("## Executive summary")
+    L.append("")
+    idx = ("%.1f" % sc["index"]) if sc["index"] is not None else "insufficient sample"
+    L.append("- Visibility index (internal diagnostic): %s / 100 (grade %s). This is a fixed-weight internal index for the same client across periods, not a platform ranking, and does not predict traffic or revenue." % (idx, sc["grade"]))
+    L.append("- Brand mention rate: %s (mentioned in %d/%d answers); first-mention rate: %s." % (
+        en_rate(ov["mention_rate"]), ov["mention_rate"]["numerator"], ov["mention_rate"]["denominator"],
+        en_rate(ov["first_mention_rate"])))
+    L.append("- Competitor share of voice: %s; owned-source citation rate: %s; question coverage (weighted): %s." % (
+        pct_str(ov["share_of_voice"]), pct_str(ov["owned_citation_rate"]["value"]),
+        pct_str(ov["question_coverage"]["weighted_rate"])))
+    L.append("- Zero-mention questions: %d (of which %d have a competitor mentioned)." % (
+        ov["lost_questions"], ov["lost_questions_with_competitor"]))
+    L.append("")
+    L.append("## Core metrics")
+    L.append("")
+    L.append("| Metric | Value | Note |")
+    L.append("|---|---|---|")
+    L.append("| Visibility index | %s | grade %s; coverage tier %s |" % (idx, sc["grade"], tier_en))
+    L.append("| Brand mention rate | %s | mentioned in %d/%d answers |" % (
+        en_rate(ov["mention_rate"]), ov["mention_rate"]["numerator"], ov["mention_rate"]["denominator"]))
+    L.append("| First-mention rate | %s | brand mentioned first %d times |" % (
+        en_rate(ov["first_mention_rate"]), ov["first_mention_rate"]["numerator"]))
+    L.append("| Avg. position (when mentioned) | %s | %d entities tracked; 1 = earliest |" % (
+        ("%.2f" % ov["avg_position_when_mentioned"]) if ov["avg_position_when_mentioned"] is not None else "—",
+        ov["tracked_entities"]))
+    L.append("| Competitor share of voice | %s | brand mentions / all tracked entities |" % pct_str(ov["share_of_voice"]))
+    L.append("| Owned-source citation rate | %s | answers with citation data containing owned domains |" % pct_str(ov["owned_citation_rate"]["value"]))
+    L.append("| Owned URL share | %s | owned URLs / all cited URLs (%d) |" % (
+        pct_str(ov["owned_citation_share"]), ov["total_cited_urls"]))
+    L.append("| Question coverage (weighted) | %s | %d/%d questions mentioned |" % (
+        pct_str(ov["question_coverage"]["weighted_rate"]), ov["question_coverage"]["covered_questions"], ov["question_coverage"]["total_questions"]))
+    L.append("| Cross-engine coverage | %s | %d/%d engines mentioned |" % (
+        pct_str(ov["engine_breadth"]["rate"]), ov["engine_breadth"]["engines_mentioned"], ov["engine_breadth"]["engines_with_data"]))
+    L.append("")
+    L.append("## Dimension scores")
+    L.append("")
+    L.append("| ID | Dimension | Weight | Score | Available |")
+    L.append("|---|---|---|---|---|")
+    for d in sc.get("dimensions") or []:
+        L.append("| %s | %s | %s%% | %s | %s |" % (
+            d.get("id"), DIM_EN.get(d.get("id"), d.get("name")), d.get("weight"),
+            ("%.1f" % d["score"]) if isinstance(d.get("score"), (int, float)) else "—",
+            "yes" if d.get("available") else "no"))
+    L.append("")
+    L.append("## Prioritized actions")
+    L.append("")
+    if actions:
+        L.append("| Priority | Action code | Verify after (days) |")
+        L.append("|---|---|---|")
+        for a in actions:
+            L.append("| %s | %s | %s |" % (
+                a.get("priority", ""), a.get("action_code", ""), a.get("verify_after_days", 30)))
+    else:
+        L.append("No actions in this run.")
+    L.append("")
+    L.append("## Evidence chain & boundaries")
+    L.append("")
+    L.append("- The evidence chain proves that delivered files match what was sealed and that the computation is reproducible. It does **not** prove that AI answers are truthful, that screenshots depict real content, or that a platform will cite the brand.")
+    L.append("- Rates are reported with 95%% Wilson intervals and sample size n; convenience sampling does not support population inference. At this sample size, the minimum detectable difference on mention rate is about %s pp." % smp.get("min_detectable_diff_pp_mention", "—"))
+    L.append("- No guarantee of ranking, inclusion, recommendation or traffic. Regulated industries: visibility and source inventory only, no efficacy/return/compliance conclusions.")
+    L.append("")
+    L.append("---")
+    L.append("English rendering generated by geo-brand-visibility-audit v%s; the full Chinese report is the canonical deliverable. All figures are taken from metrics.json and are identical to the Chinese report." % VERSION)
+    return "\n".join(L) + "\n"
+
+
 def cmd_report(args):
     outdir = Path(args.dir)
     profile_path = Path(args.profile) if args.profile else outdir / "client_profile.json"
@@ -789,6 +896,11 @@ def cmd_report(args):
     write_text(outdir / "report.md", md)
     write_text(outdir / "report.html", html_text)
     write_text(outdir / "report.print.html", print_html)
+    lang = getattr(args, "lang", "zh")
+    if lang in ("en", "both"):
+        en = build_en_report(profile, m, actions, chain_info=chain_info)
+        write_text(outdir / "report.en.md", en)
+        print("REPORT EN: %s" % (outdir / "report.en.md"))
     print("REPORT OK: %s | %s | %s" % (outdir / "report.html", outdir / "report.md", outdir / "report.print.html"))
     return 0
 

@@ -24,7 +24,7 @@ import urllib.request
 from datetime import date
 from html.parser import HTMLParser
 
-VERSION = "1.8.0"
+VERSION = "2.0.0"
 UA = "geo-readiness-audit/1.1.0 (+standard-library; respectful single-page fetch)"
 MAX_BYTES = 1500000
 

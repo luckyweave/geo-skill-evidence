@@ -6,16 +6,32 @@
 
 完整使用流程见 [SKILL.md](SKILL.md)；评分口径见 [methodology.md](references/methodology.md)。
 
+## 界面预览（演示合成数据，非真实采样）
+
+以下截图来自 `demo` 命令生成的合成样例，仅展示报告格式与交付流程，不代表任何真实品牌或真实 AI 回答。
+
+| 审计报告（七维雷达 + 指标卡 + 结论） | 离线采样工作台（逐条录入 + 来源三态 + 草稿续做） |
+|---|---|
+| ![审计报告](assets/screenshots/01-report.png) | ![采样工作台](assets/screenshots/02-workbench.png) |
+
+管理层一页摘要（交付包 `01-管理层一页摘要.html`，A4 可打印）：
+
+![管理层一页摘要](assets/screenshots/03-executive-summary.png)
+
+> 截图为 2026-12-20 由系统 Chrome 无头渲染本地 demo HTML 生成（PNG，非 GIF：GIF 动态录制在当前环境不可用，静态 PNG 已覆盖三处关键界面）。
+
 ## 命令
 
 | 命令 | 用途 |
 |---|---|
 | `plan` | 由客户档案生成问题集、采样工作表（静态）与采样工作台（交互，v1.6.0） |
+| `preview` | plan 后输出归一化确认摘要（品牌/竞品/平台/样本量/已填缺失），确认后再采样（v2.0） |
+| `report-issue` | 生成脱敏问题反馈模板（含版本/错误码，不含凭据，v2.0） |
 | `export-workbench` | 工作台状态 JSON → 标准十列 answers.csv（带校验报告，失败保留原 CSV，v1.6.0） |
 | `validate` | 校验 answers.csv / questions.csv 完整性与覆盖率 |
 | `analyze` | 确定性评分、证据链封存、行动清单 |
 | `verify` | 独立重算逐条 sha256 与 chain_digest |
-| `report` | 生成 report.md / report.html / report.print.html（A4） |
+| `report` | 生成 report.md / report.html / report.print.html（A4）；`--lang en` 额外生成英文摘要 report.en.md |
 | `check` | 17 项交付门禁，全部 PASS 才可交付 |
 | `pack` | 导出客户交付包（含 manifest 与 zip） |
 | `trend` | 多期趋势对比，按噪声带判定有效变化（v1.3.0） |

@@ -4,6 +4,27 @@
 
 > 说明：1.1.0–1.7.0 的历史条目根据 `交付说明.md`、`phase5-evidence/Phase5-发布前检查报告.md`、`geo-delivery-engine/06-沉淀/` 及各版本留档回填，力求准确；当时的逐字措辞以对应版本归档为准。当前版本口径以 `SKILL.md`、`references/qa-checklist.md` 为准。
 
+## [2.0.0] — 2026-12-20
+
+### Added
+- G-T03：所有 E-* 错误输出附非空 `fix:` 建议（`geo_core.ERROR_FIXES` + `attach_fixes`），validation_report.json / import_report.json 每条 error/warning 带 fix 字段；退出码与错误码文本不变。
+- G-T05：`scripts/consistency_check.py` 从单一来源（version/rubric/fixtures/gates/node）导出数字并校验文档锚定短语，漂移即失败。
+- G-T06：`build/release.py` 一命令发布（改版本 → QA → 一致性 → 重建 zip → SHA-256），幂等验证通过，不代 push。
+- G-T07：README 补三张本地生成的界面截图（demo 报告 / 采样工作台 / 管理层摘要，PNG 非 GIF）；LICENSE 定稿。
+- G-T08：`preview` 子命令，plan 后输出归一化确认摘要并写 preview.json，非交互不阻塞 QA。
+- G-T09：`tests/e2e/workbench_e2e.cjs` 工作台 E2E 可复跑脚本（可选依赖 playwright-core，缺失即 SKIP），含 P0 来源清除回归。
+- G-T10：`report --lang en/both` 额外生成 `report.en.md` 英文摘要，数字全部来自 metrics.json。
+- G-T11：`report-issue` 子命令生成脱敏问题反馈模板。
+
+### Changed
+- G-T04：CI 证据仓 `geo-ci-evidence` 提交合成演练产物（明确标注「合成数据-非真实证据」）与其 README 更新；本地 commit，未 push。
+- G-T05：workflow 新增 windows-latest job、打包 zip 断言（顶层唯一/深度≤3/无 pyc/哈希）、解压后复跑、数字一致性步骤；fixtures 锚点 73。
+- README / SKILL.md / cli-and-checks.md / qa-checklist.md 同步新命令与 SK-13 错误 fix 契约。
+
+### 未做（门控，不冒充完成）
+- 触发评估：静态覆盖核对完成（20/20）；子会话盲测模拟已执行（3 条间接证据，暴露未触发与自动抓取越界，见 `trigger-test-evidence/2026-12-20/blind-test-subsessions.md`）；真实宿主盲测仍待执行，不宣称「触发已验证」。
+- 真实付费客户试跑、竞品对标复查、Safari/移动端/商城内嵌环境实测：维持门控状态。
+
 ## [1.8.0] — 2026-12-20
 
 ### Added

@@ -3,7 +3,7 @@ name: geo-brand-visibility-audit
 description: 品牌 AI 可见度（GEO）审计与优化：当用户想知道品牌在豆包、DeepSeek、通义千问、腾讯元宝、Kimi 或 ChatGPT、Perplexity 等 AI 回答里有没有被提及、被引用、排在竞品什么位置，或需要产出 GEO 审计报告、证据链复核、前后复测对比、优化行动清单、客户交付包、GEO 接单报价与话术时使用；不用于纯 SEO 关键词或外链操作，不自动抓取 AI 平台，不承诺或保证任何排名、收录与推荐结果。
 description_zh: 品牌 AI 可见度（GEO）审计与优化技能：按固定问题集人工采样 AI 回答，产出带置信区间的可见度报告、sha256 证据链与独立复核、优化行动清单、交付确认包与 GEO 接单交付材料；评分口径与证据链均可复算。
 description_en: GEO brand AI-visibility audit and optimization skill: samples AI answers on a fixed question set, computes mention, citation, share-of-voice and stability metrics with confidence intervals, seals an independently verifiable sha256 evidence chain, and produces an evidence-backed audit report, prioritized action plan, delivery pack and client-facing toolkit. Not for pure SEO link building, not an automated scraper, and never promises rankings, inclusion or recommendations.
-version: 1.8.0
+version: 2.0.0
 agent_created: true
 author: Luckyweave
 ---
@@ -52,7 +52,7 @@ python "<技能目录>/scripts/check_environment.py"
 python "<技能目录>/scripts/geo_audit.py" plan --dir "<客户目录>" [--questions "<问题集.json>"]
 ```
 
-产出 questions.csv、plan.json、sampling_worksheet.html、sampling_workbench.html。样本量：L1≈48、L2≈150、L3≈200/月。
+产出 questions.csv、plan.json、sampling_worksheet.html、sampling_workbench.html。样本量：L1≈48、L2≈150、L3≈200/月。先跑 `preview --dir "<客户目录>"` 输出归一化确认摘要（品牌/竞品/平台/问题数/样本量/已填缺失）给用户确认，确认后再采样（`--yes` 仅作标记，不代替人工核对）。
 
 **第 3 步 · 采样（人工）**：平台公开界面**新建独立会话**逐题提问，同题同平台 2–4 轮。手工 CSV（照 [模板](templates/answers.template.csv)）或用采样工作台（浏览器打开 sampling_workbench.html 逐条粘贴、确认来源与时间、草稿续做；用法见 [workbench-guide.md](references/workbench-guide.md)）。工作台不评分、不联网。十列契约：answer_id、query_id、engine、round、sampled_at、answer_text、cited_urls（`|` 分隔）、source_capture、screenshot_note、operator_note。原文不摘要改写；`sampled_at` 带时区；`captured` 须有可解析 URL、`none`/`missing` 须清空 URL。截图放 `artifacts/`，`screenshot_note` 写文件名即绑定。
 
@@ -98,6 +98,7 @@ check 全 PASS（退出 0）才可交付。报告三件套：report.html（屏�
 | 验收门禁与人工复核 | [qa-checklist.md](references/qa-checklist.md) | `check` |
 | 安装、环境四态、兼容边界 | [setup-guide.md](references/setup-guide.md) | `check_environment.py` |
 | 触发测试用例与执行纪律 | [trigger-cases.md](tests/trigger-cases.md) | — |
+| 英文报告 / 问题反馈 / 一致性 | [cli-and-checks.md](references/cli-and-checks.md) | `report --lang en`、`report-issue`、`consistency_check.py` |
 | 版本变更历史 | [CHANGELOG.md](CHANGELOG.md) | `version` |
 
 ## 边界与参考

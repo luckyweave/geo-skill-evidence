@@ -27,7 +27,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 
-VERSION = "1.8.0"
+VERSION = "2.0.0"
 TZ_CN = timezone(timedelta(hours=8))
 # 已知向量：workbench_core.js 的 fnv1a64 对该字符串的输出，用于 selftest 跨语言一致性断言
 _JS_FNV_VECTOR = "38d04a295357591e"

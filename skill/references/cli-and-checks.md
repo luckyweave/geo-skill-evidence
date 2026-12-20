@@ -7,11 +7,13 @@
 | 子命令 | 用途 | 关键参数 |
 |---|---|---|
 | `plan` | 生成问题集、计划、采样工作表与工作台 | `--dir`；可选 `--questions <问题集.json>` |
+| `preview` | plan 后输出归一化确认摘要（品牌/竞品/平台/问题数/样本量/已填缺失），确认后再采样 | `--dir`；可选 `--profile` / `--yes`（仅标记） |
+| `report-issue` | 生成脱敏问题反馈模板（含版本/错误码，不含凭据） | 可选 `--code` / `--describe` / `--out` |
 | `export-workbench` | 工作台状态 JSON → 标准十列 answers.csv | `--state <状态.json> --out <answers.csv> --dir` |
 | `validate` | 校验 answers.csv 与覆盖率 | `--dir` |
 | `analyze` | 评分、证据链封存（强制重跑 validate） | `--dir` |
 | `verify` | 独立复核证据链 | `--dir` |
-| `report` | 生成 report.html / report.md / report.print.html | `--dir` |
+| `report` | 生成 report.html / report.md / report.print.html | `--dir`；`--lang en/both` 额外生成 report.en.md（英文摘要） |
 | `check` | 17 项交付前门禁 | `--dir` |
 | `run` | 串行 validate → analyze → verify → report → check | `--dir` |
 | `pack` | 导出客户交付包（前置 verify ok + check 全过） | `--dir --output` |
@@ -113,3 +115,15 @@ node --test "<技能目录>/tests/workbench_core.test.mjs"
 
 ### demo（演示样例）
 `demo --dir <空目录>` 生成 150 条合成样本的完整样例包（含证据链、复核、顾问解读、17 项 QA 全过），报告显著标注「演示合成数据（非真实采样）」。
+
+### preview（运行前确认环，v1.8.0）
+`preview --dir <客户目录>` 在 plan 后、采样/validate 前输出归一化摘要（品牌、竞品、平台、问题数、计划样本量、已填/缺失项）并写 preview.json。脚本非交互、不阻塞 stdin（QA/demo 不受影响）；`--yes` 仅在 preview.json 标记 `user_confirmed`，不代替人工核对。用法：plan → preview → 用户确认无误 → 采样 → validate。`--lang` 不影响本命令。
+
+### report --lang en（英文报告，v1.8.0）
+`report --dir <客户目录> --lang en` 在中文三件套之外额外生成 `report.en.md`（英文执行摘要：结论、指标表、维度评分、行动清单、证据链边界），数字全部来自 metrics.json，与中文报告一致；中文报告仍是正式交付物。`--lang both` 同时生成。`run` 默认 zh（不受影响）。
+
+### report-issue（反馈入口，v1.8.0）
+`report-issue --code E-TIME --describe "validate 报无时区" --out issue.md` 生成脱敏反馈模板（含技能版本、rubric 指纹、错误码、场景、复现步骤），明确要求提交前删除账号/API Key/客户真名/未公开数据。不带 `--out` 时写 `./issue-report.md`。
+
+### 工作台 E2E 可复跑（可选依赖，v1.8.0）
+`tests/e2e/workbench_e2e.cjs` 把浏览器走查升级为可重复脚本，缺 playwright-core 时退出码 2 跳过（不侵入零依赖主流程）。用法与环境变量见 `tests/e2e/README.md`。数字一致性可从单一来源校验：`python scripts/consistency_check.py --dir <技能目录>`（version/rubric/fixtures/gates/node 任一文档漂移即失败）。
