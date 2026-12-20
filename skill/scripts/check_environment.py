@@ -30,6 +30,13 @@ REQUIRED_FILES = [
 
 
 def main():
+    # 强制 stdout 以 UTF-8 输出：Windows runner / 非 UTF-8 locale 下，中文 detail
+    # 会因控制台编码（如 cp1252）抛 UnicodeEncodeError（E-ENV-CHECK，rc=2）。
+    # reconfigure 自 Python 3.7 可用，与本脚本 3.8 下限一致；不支持时静默跳过。
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
     checks = []
     py_ok = sys.version_info[:2] >= MIN_PY
     checks.append({
