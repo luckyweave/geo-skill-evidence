@@ -44,7 +44,10 @@ def bump_version(version):
         (SKILL_DIR / "scripts" / "geo_core.py", r'(VERSION = ")[^"]+(")', r'\g<1>%s\g<2>' % version),
         (SKILL_DIR / "scripts" / "site_audit.py", r'(VERSION = ")[^"]+(")', r'\g<1>%s\g<2>' % version),
         (SKILL_DIR / "SKILL.md", r'(^version:\s*)[^\s]+', r'\g<1>%s' % version),
-        (SKILL_DIR / "tests" / "trigger-cases.md", r'(对应技能\s*)[0-9]+\.[0-9]+\.[0-9]+', r'\g<1>%s' % version),
+        # 只 bump 真正的版本锚点（第5行版本声明、第68行核对对象）；
+        # 不匹配第9行历史描述「去掉「对应技能 1.1.2」的版本绑定」，避免改写历史。
+        (SKILL_DIR / "tests" / "trigger-cases.md", r'(版本：\d+\.\d+（对应技能\s*)[0-9]+\.[0-9]+\.[0-9]+', r'\g<1>%s' % version),
+        (SKILL_DIR / "tests" / "trigger-cases.md", r'(当前 description（技能\s*)[0-9]+\.[0-9]+\.[0-9]+', r'\g<1>%s' % version),
         (SKILL_DIR / "trigger-test-evidence" / "2026-12-20" / "static-coverage.md",
          r'(技能\s*)[0-9]+\.[0-9]+\.[0-9]+', r'\g<1>%s' % version),
     ]

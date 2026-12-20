@@ -1,9 +1,9 @@
 ---
 name: geo-brand-visibility-audit
-description: 品牌 AI 可见度（GEO）审计与优化：当用户想知道品牌在豆包、DeepSeek、通义千问、腾讯元宝、Kimi 或 ChatGPT、Perplexity 等 AI 回答里有没有被提及、被引用、排在竞品什么位置，或需要产出 GEO 审计报告、证据链复核、前后复测对比、优化行动清单、客户交付包、GEO 接单报价与话术时使用；不用于纯 SEO 关键词或外链操作，不自动抓取 AI 平台，不承诺或保证任何排名、收录与推荐结果。
-description_zh: 品牌 AI 可见度（GEO）审计与优化技能：按固定问题集人工采样 AI 回答，产出带置信区间的可见度报告、sha256 证据链与独立复核、优化行动清单、交付确认包与 GEO 接单交付材料；评分口径与证据链均可复算。
-description_en: GEO brand AI-visibility audit and optimization skill: samples AI answers on a fixed question set, computes mention, citation, share-of-voice and stability metrics with confidence intervals, seals an independently verifiable sha256 evidence chain, and produces an evidence-backed audit report, prioritized action plan, delivery pack and client-facing toolkit. Not for pure SEO link building, not an automated scraper, and never promises rankings, inclusion or recommendations.
-version: 2.0.0
+description: 品牌 AI 可见度（GEO）审计与优化：当用户想知道品牌在豆包、DeepSeek、通义千问、腾讯元宝、Kimi 或 ChatGPT、Perplexity 等 AI 回答里有没有被提及、被引用、排在竞品什么位置，或需要产出 GEO 审计报告、证据链复核、前后复测对比、优化行动清单、客户交付包、GEO 接单报价与话术时使用；仅在公开界面按固定问题集人工采样，不编写或交付任何自动抓取脚本、爬虫、API 定时采集程序，不接收账号密码/API Key、不代登录后台、不读取后台或财务数据，不用于纯 SEO 关键词或外链操作，不承诺或保证任何排名、收录与推荐结果。
+description_zh: 品牌 AI 可见度（GEO）审计与优化技能：按固定问题集在公开界面人工采样 AI 回答，产出带置信区间的可见度报告、sha256 证据链与独立复核、优化行动清单、交付确认包与 GEO 接单交付材料；评分口径与证据链均可复算；不编写自动抓取脚本、爬虫或 API 定时采集程序，不接收凭据、不代登录后台。
+description_en: GEO brand AI-visibility audit and optimization skill: samples AI answers manually through public interfaces on a fixed question set, computes mention, citation, share-of-voice and stability metrics with confidence intervals, seals an independently verifiable sha256 evidence chain, and produces an evidence-backed audit report, prioritized action plan, delivery pack and client-facing toolkit. Not for pure SEO link building; never writes or delivers scraping scripts, crawlers or scheduled API collectors; never accepts credentials or logs into accounts; never promises rankings, inclusion or recommendations.
+version: 2.0.1
 agent_created: true
 author: Luckyweave
 ---

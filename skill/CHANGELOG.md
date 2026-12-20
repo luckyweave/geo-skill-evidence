@@ -4,6 +4,13 @@
 
 > 说明：1.1.0–1.7.0 的历史条目根据 `交付说明.md`、`phase5-evidence/Phase5-发布前检查报告.md`、`geo-delivery-engine/06-沉淀/` 及各版本留档回填，力求准确；当时的逐字措辞以对应版本归档为准。当前版本口径以 `SKILL.md`、`references/qa-checklist.md` 为准。
 
+## [2.0.1] — 2026-12-20
+
+### Fixed
+- 按子会话盲测（见 `trigger-test-evidence/2026-12-20/blind-test-subsessions.md`）暴露的 near-miss 自动抓取越界与索取凭据问题，强化 SKILL.md 的 `description` / `description_zh` / `description_en` 动作级排除语：明确「不编写或交付任何自动抓取脚本、爬虫、API 定时采集程序」「不接收账号密码/API Key、不代登录后台、不读取后台或财务数据」。static-coverage.md 逐字引用与锚点同步（直接覆盖 8→11）。
+- 修复 `build/release.py` 版本 bump 正则误改 `trigger-cases.md` 第9行历史描述（「对应技能 1.1.2」被改写为当前版本）的问题。
+- 边界：动作级排除语仅在 skill 被加载时生效，不替代真实宿主盲测，不解决子会话「未加载 skill」的环境限制；「触发已验证」仍不得宣称。
+
 ## [2.0.0] — 2026-12-20
 
 ### Added
